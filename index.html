@@ -2891,23 +2891,44 @@ addEventListener('hashchange',route);route();
   var top_=false;try{top_=window.top===window}catch(e){}
   if(!top_||!/^https?:$/.test(location.protocol))return;
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
-  var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa)return;
-  var KEY='nfbaInstallDismissed',gone=false;try{gone=localStorage.getItem(KEY)==='1'}catch(e){}
-  if(gone||innerWidth>820)return;
-  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),dp=null;
-  function show(){
-    if(document.getElementById('instip'))return;
-    var d=document.createElement('div');d.id='instip';d.setAttribute('role','dialog');
-    d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:90;background:#0F1727;border:1px solid #2A3B5C;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);font:600 14px/1.35 Barlow,Arial,sans-serif;color:#E9F0FF';
-    var t=document.createElement('div');t.style.flex='1';
-    t.textContent=dp?'Install The NFBA Hub for one-tap access.':'Add The NFBA Hub to your Home Screen: tap Share, then Add to Home Screen.';
-    d.appendChild(t);
-    if(dp){var b=document.createElement('button');b.type='button';b.textContent='Install';b.style.cssText='background:#4C8DFF;color:#fff;border:0;border-radius:999px;padding:9px 16px;font:700 13px Barlow,Arial,sans-serif';b.onclick=function(){dp.prompt();d.remove()};d.appendChild(b)}
-    var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Dismiss');x.textContent='\u00d7';x.style.cssText='background:none;border:0;color:#8F9DB6;font-size:24px;line-height:1;padding:0 4px';x.onclick=function(){try{localStorage.setItem(KEY,'1')}catch(e){}d.remove()};d.appendChild(x);
-    document.body.appendChild(d);
+  var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  var KEY='nfbaInstallSeen',dp=null;
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;var b=document.getElementById('inst-now');if(b)b.style.display=''});
+  var IOS='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  var DOTS='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="vertical-align:-5px"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  var STEPS={
+    ios:['Open this page in <b>Safari</b>.','Tap the <b>Share</b> button '+IOS+' at the bottom of the screen (top right on iPad).','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. The NFBA icon now sits on your Home Screen.'],
+    and:['Open this page in <b>Chrome</b>.','Tap the <b>menu</b> '+DOTS+' in the top right corner.','Tap <b>Install app</b> (or <b>Add to Home screen</b>).','Tap <b>Install</b>. The NFBA icon now sits on your Home Screen.']
+  };
+  function css(){
+    if(document.getElementById('inst-css'))return;var s=document.createElement('style');s.id='inst-css';
+    s.textContent='#inst{position:fixed;inset:0;z-index:2000;background:rgba(3,6,12,.82);display:flex;align-items:flex-end;justify-content:center;padding:12px;font-family:Barlow,Arial,sans-serif;color:#E9F0FF}@media(min-width:700px){#inst{align-items:center}}#inst .bx{width:100%;max-width:440px;background:#0F1727;border:1px solid #2A3B5C;border-radius:20px;padding:20px 20px 16px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}#inst h2{margin:0 0 4px;font:800 28px/1 "Barlow Condensed",Arial Narrow,sans-serif;font-style:italic;text-transform:uppercase}#inst p{margin:0 0 14px;color:#8F9DB6;font-size:15px}#inst .tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}#inst .tg button{background:rgba(255,255,255,.05);border:1px solid #2A3B5C;color:inherit;border-radius:12px;padding:12px 8px;font:700 16px Barlow,Arial,sans-serif}#inst .tg button.on{background:linear-gradient(120deg,#2F63D6,#4C8DFF);border-color:#4C8DFF;color:#fff}#inst ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:s}#inst li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid #1C2A45;font-size:16px;line-height:1.4}#inst li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#FFC53D;color:#111;font:800 14px/26px Barlow,Arial,sans-serif;text-align:center}#inst .ac{display:flex;gap:8px;flex-wrap:wrap}#inst .ac button{border-radius:999px;padding:11px 18px;font:700 14px Barlow,Arial,sans-serif;border:1px solid #2A3B5C;background:rgba(255,255,255,.06);color:#E9F0FF}#inst .ac .pri{background:#4C8DFF;border-color:#4C8DFF;color:#fff}#inst small{display:block;margin-top:10px;color:#6C7A96;font-size:12.5px}';
+    document.head.appendChild(s);
   }
-  addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;setTimeout(show,2500)});
-  if(ios)setTimeout(show,4000);
+  function open(){
+    if(document.getElementById('inst'))return;css();
+    var ua=navigator.userAgent,which=/iphone|ipad|ipod|macintosh.*mobile/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':'and';
+    var o=document.createElement('div');o.id='inst';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Add The NFBA Hub to your Home Screen');
+    var bx=document.createElement('div');bx.className='bx';o.appendChild(bx);
+    function close(){try{localStorage.setItem(KEY,'1')}catch(e){}o.remove()}
+    function draw(){
+      bx.innerHTML='<h2>Get the NFBA app</h2><p>Add The NFBA Hub to your Home Screen for one-tap access. Pick your phone:</p><div class="tg"><button type="button" data-w="ios" class="'+(which==='ios'?'on':'')+'">iPhone / iPad</button><button type="button" data-w="and" class="'+(which==='and'?'on':'')+'">Android</button></div><ol>'+STEPS[which].map(function(x){return '<li><span>'+x+'</span></li>'}).join('')+'</ol><div class="ac"><button type="button" id="inst-now" class="pri" style="display:'+(dp&&which==='and'?'':'none')+'">Install now</button><button type="button" id="inst-x">Got it</button></div><small>You can reopen these steps any time from the link at the bottom of the page.</small>';
+      bx.querySelectorAll('.tg button').forEach(function(b){b.onclick=function(){which=b.getAttribute('data-w');draw()}});
+      bx.querySelector('#inst-x').onclick=close;
+      var n=bx.querySelector('#inst-now');n.onclick=function(){if(dp){dp.prompt();close()}};
+    }
+    draw();o.addEventListener('click',function(e){if(e.target===o)close()});
+    addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.getElementById('inst')){close();removeEventListener('keydown',k)}});
+    document.body.appendChild(o);
+  }
+  function link(){
+    var f=document.querySelector('footer .wrap');if(!f||document.getElementById('inst-link'))return;
+    var a=document.createElement('a');a.id='inst-link';a.href='#';a.textContent='Add this app to your Home Screen';a.style.cssText='display:block;margin-top:10px;color:#4C8DFF;font-weight:600';a.onclick=function(e){e.preventDefault();open()};f.appendChild(a);
+  }
+  if(sa)return;
+  link();
+  var seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
+  if(!seen&&(innerWidth<=820||navigator.maxTouchPoints>0))setTimeout(open,1500);
 })();
 </script>
 </body>
