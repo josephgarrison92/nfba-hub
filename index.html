@@ -375,6 +375,12 @@ nav.stabs,#tabbar{margin-top:0}.stabs a,#tabbar a{border-bottom:0}
 .pwtog{flex:none;font:700 13px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#E9F0FF}
 .pwtog::before{content:"Show"}.pwdet[open] .pwtog::before{content:"Hide"}
 @media(max-width:520px){.pwdet>summary{padding:12px 13px}.pwsum{font-size:13.5px}}
+.tk.ch{flex-direction:row;align-items:center;gap:10px;min-width:0;padding:8px 18px 8px 14px}
+.tk.ch .cy{font:800 24px var(--display);font-style:italic;color:var(--gold);letter-spacing:.01em}
+.tk.ch .cl{width:34px;height:34px;border-radius:8px;object-fit:contain;flex:none;margin:0}
+.tk.ch .cph{display:inline-flex;align-items:center;justify-content:center;background:#16213a;color:#9FB0D0;font:800 16px var(--display)}
+.tk.ch .ct{display:flex;flex-direction:column;gap:2px;white-space:nowrap}.tk.ch .ct b{font:700 14px/1.1 var(--ui);color:#fff}.tk.ch .ct small{color:var(--muted);font:700 11px var(--ui);letter-spacing:.05em}
+.tk.ch.live .cy{color:#9FB0D0}
 </style>
 </head>
 <body>
@@ -713,8 +719,6 @@ function story(d,lead){
 function homeView(){
   const frag=h('div');
   frag.append(thisWeek(),playoffWatch());
-  frag.append(h('section',{class:'blk'},h('h2',null,'The rafters'),h('p',{class:'sub'},'One banner for every championship since 2013. Select a banner to open that season.'),rafters(),
-    h('p',{class:'note'},'The 2020 title was shared. Austin Crossanoff and Trae Mathews are co-champions.')));
   const desc={owners:`${OWNERS.length} owner profiles with full records.`,players:`${PLAYERS.length} players and every owner who had them.`,power:`Weekly Power Score, through Week ${PW.wk}.`};
   frag.append(h('section',{class:'blk'},h('h2',null,'Explore the league'),
     h('div',{class:'htiles'},SECTIONS.map(([k,tt,d,ac,cls])=>h('a',{class:'htile'+(cls?' '+cls:''),href:'#'+k,style:'--ac:'+ac},cls==='feat'?h('i',{class:'live'},'Live'):null,h('b',null,tt),h('span',null,desc[k]||d))))));
@@ -2445,23 +2449,26 @@ const PWK=n=>n==='River Otters'?'Otters':n;
 function lastWeek(){const g=GAMES.filter(x=>x.y===LIVE&&x.t==='r');const wk=Math.max(...g.map(x=>x.wk));return {wk,games:g.filter(x=>x.wk===wk)}}
 function nextWeek(){const s=(CUR.playoff27&&CUR.playoff27.sched)||[];if(!s.length)return null;const wk=Math.min(...s.map(x=>x[0]));return {wk,games:s.filter(x=>x[0]===wk)}}
 const psOf=t=>PW.score[PWK(t)]?PW.score[PWK(t)][PW.wk-1]:null;
+function champLogo(slot,y){
+  const bs=BANNER_STYLE[slot+'-'+y];if(bs&&bs.logo)return {f:bs.logo,bg:bs.lbg||'transparent'};
+  const e=(LOGO_HISTORY[slot]||[]).find(e=>y>=e.a&&y<=e.b);return e?{f:e.f,bg:cbg(e)}:null;
+}
 function buildTicker(){
-  const L=lastWeek(),N=nextWeek(),row=h('div',{class:'tkrow'});
-  row.append(h('div',{class:'tkh'},'Week '+L.wk,h('small',null,'Final scores')));
-  L.games.forEach(g=>{
-    const a=normT(OWNER_TEAM[g.x]),b=normT(OWNER_TEAM[g.z]),aw=g.sx>g.sz;
-    row.append(h('a',{class:'tk',href:'#season'},
-      h('div',{class:'tr'+(aw?' w':'')},logoImg(a),h('i',null,a),h('b',null,fmtI(g.sx))),
-      h('div',{class:'tr'+(aw?'':' w')},logoImg(b),h('i',null,b),h('b',null,fmtI(g.sz))),
-      h('small',null,'Final')));
+  const row=h('div',{class:'tkrow'});
+  row.append(h('div',{class:'tkh'},'Champions',h('small',null,'Select a year')));
+  const item=(y,slot,owner,rec,logo,shared)=>{
+    const nm=((FR_NAMES[slot]||{})[y])||owner.split(' ').slice(-1)[0];
+    return h('a',{class:'tk ch',href:'#seasons-'+y,'aria-label':`${y} champion: ${nm}, ${owner}${rec?', '+rec:''}${shared?', shared title':''}`},
+      h('span',{class:'cy'},String(y)),
+      logo?h('img',{class:'cl',src:logo.f,alt:'',style:'background:'+logo.bg,onerror:function(){this.replaceWith(h('span',{class:'cl cph'},nm.slice(0,1)))}}):h('span',{class:'cl cph'},nm.slice(0,1)),
+      h('span',{class:'ct'},h('b',null,nm),h('small',null,(rec||'')+(shared?(rec?' · ':'')+'Shared':''))));
+  };
+  row.append(h('a',{class:'tk ch live',href:'#season','aria-label':'2027 season in progress'},h('span',{class:'cy'},'2027'),h('span',{class:'cl cph'},'…'),h('span',{class:'ct'},h('b',null,'In play'),h('small',null,'Season 15'))));
+  YEARS.slice().reverse().forEach(y=>{
+    const ch=S.filter(r=>r.y===y&&r.s==='champ');if(!ch.length)return;
+    const D=ch.length>1&&BANNER_DUAL[y];
+    ch.forEach((c,i)=>row.append(item(y,c.slot,c.o,c.w+'–'+c.l,D?{f:D[i].logo,bg:'#fff'}:champLogo(c.slot,y),ch.length>1)));
   });
-  if(N){
-    row.append(h('div',{class:'tkh'},'Week '+N.wk,h('small',null,'Up next')));
-    N.games.forEach(([w,a,b])=>row.append(h('a',{class:'tk next',href:matchHref(a,b)},
-      h('div',{class:'tr'},logoImg(a),h('i',null,a),h('b',null,psOf(a)!=null?psOf(a).toFixed(1):'')),
-      h('div',{class:'tr'},logoImg(b),h('i',null,b),h('b',null,psOf(b)!=null?psOf(b).toFixed(1):'')),
-      h('small',null,'Power Score'))));
-  }
   $('#ticker').replaceChildren(row);
 }
 const TAB_ICONS={front:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',season:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',power:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',records:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'};
