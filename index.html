@@ -457,7 +457,7 @@ const DISPATCHES=[
    'The Sharks, Austin Crossanoff’s team, finished the group stage 3–0 with the Cup’s best points total (2,970) and point differential (+286). They kept the top seed in the knockout round by beating Joey Garrison’s fourth-seeded Millmen.',
    'Peacox, Jackson Shelnutt’s second seed, got past the third-seeded Assassins of Kirk Slay. The final matched the top two seeds, and the Sharks won it 1,052–997 for Crossanoff’s second Cup title after 2025.',
    'The River Otters, Gus Golden’s team, went 0–3 in group play even though their 2,957 points ranked second. They also allowed the most points, 3,139.'],
-  img:'news/cup-2026.jpg',imgAlt:'NFBA Digest cover: the South Beach Sharks celebrate with the NFBA Cup trophy.',imgCap:'The NFBA Digest Cup Kings special edition.',
+  link:['#cup-2026','See the full bracket, group play and champions in the NFBA Cup tile'],img:'news/cup-2026.jpg',imgAlt:'NFBA Digest cover: the South Beach Sharks celebrate with the NFBA Cup trophy.',imgCap:'The NFBA Digest Cup Kings special edition.',
   src:'2026 NFBA Cup'},
  {id:'gotw27',tag:'Game of the Week',head:'Cadets and Millmen lead the 2027 Game of the Week at 2–0',
   deck:'The Cadets won the featured games in Weeks 5 and 7. The Millmen added a win over Nightmare in Week 9, 1,092–1,003. The Sharks beat Peacox 1,052–997 in Week 10.',
@@ -503,11 +503,12 @@ const DISPATCHES=[
    'Both lists had Diablo and the River Otters in the top two, in opposite order, which left them tied at a composite of 3. Sharks, Lukas and Assassins sat third through fifth on both lists.',
    'The widest gaps were three spots each: Cadets were ninth on ESPN and sixth on Hashtag, and Peacox was seventh on ESPN and tenth on Hashtag.'],
   src:'Earlier workbook, Power Rankings'},
- {id:'picks',tag:'Pick ledger',head:'Reed Slay and Jackson Shelnutt gain picks in the 2027 market, while Kirk Slay and Joey Garrison give them up',
+ {id:'picks',tag:'Draft picks',head:'Reed Slay and Jackson Shelnutt gain picks in the 2027 market, while Kirk Slay and Joey Garrison give them up',
   deck:'24 non-keeper picks in the 2027 draft have changed hands.',
   body:[
    'The 2027 tab lists every owner’s first five rounds as keepers, so only rounds 6 through 11 are in play. Counting picks acquired minus picks sent away, Reed Slay is +2 and Jackson Shelnutt is +1, while Joey Garrison is −1 and Kirk Slay is −2. Every other owner nets out at zero.',
    'The 2026 ledger was busier at 34 moved picks. Golden had the largest net outflow there at −4, and Reed Slay again led the gains at +2.'],
+  link:['#picks','See every traded pick in the Draft Picks tile'],
   src:'Draft Pick Tracker'}
 ];
 
@@ -635,20 +636,23 @@ function barList(teams,vals,hiSet,winIdx){
 /* ---------- views ---------- */
 const view=$('#view');
 const SECTIONS=[
- ['season','Season 15','Standings, the Cup, playoff picture, awards and uniform records for the season in progress.','#c9871a','feat'],
- ['power','Power Rankings','Weekly Power Score, through Week 10.','#1a7678'],
- ['franchises','Charters','The franchises, their logos, names and retired jerseys.','#1a7678'],
- ['owners','Owners','Profiles and full records for every owner.','#1d4f91'],
- ['seasons','Seasons','Every season back to 2013: standings, awards and trades.','#6a4ba8'],
- ['records','Records','Titles, streaks and scoring records across 15 seasons.','#c43e3a'],
- ['ratings','Ratings','Era-adjusted rankings of every team and player since 2013.','#1a7678'],
- ['players','Players','Every player and every owner who had him.','#c9871a'],
- ['rivalries','Rivalries','Head-to-head records for every pairing.','#c43e3a'],
- ['compare','Compare','Put any two owners side by side.','#1d4f91'],
- ['news','News','Dispatches from the league reporter.','#5b8bd6'],
- ['picks','Draft Picks','Every traded pick, by draft year, and who holds what.','#6a4ba8'],
+ ['season','Season 15','Standings, Power Rankings, the playoff picture, awards and uniform records for the season in progress.','#c9871a','feat'],
  ['cup','NFBA Cup','Every NFBA Cup since 2023: brackets, group play and champions.','#c9871a'],
- ['noncharter','Non-Charter Teams','The extra teams from the years the league was larger than ten.','#c9871a']];
+ ['picks','Draft Picks','Every traded pick by draft year, plus the draft lottery odds.','#6a4ba8'],
+ ['news','News','Dispatches from the league reporter.','#5b8bd6'],
+ ['owners','Owners & Teams','Owner profiles, the ten charters and the non-charter teams.','#1d4f91'],
+ ['seasons','Seasons','Every season back to 2013: standings, awards and trades.','#6a4ba8'],
+ ['records','Records & Ratings','Titles, streaks and scoring records, plus era-adjusted ratings.','#c43e3a'],
+ ['players','Players','Every player and every owner who had him.','#c9871a'],
+ ['rivalries','Head-to-Head','Records for every pairing, and any two owners side by side.','#c43e3a']];
+const HUBS={
+ records:[['records','Records'],['ratings','Ratings']],
+ rivalries:[['rivalries','Rivalries'],['compare','Compare']],
+ owners:[['owners','Owners'],['franchises','Charters'],['noncharter','Non-Charter Teams']],
+ picks:[['picks','Pick tracker'],['picks-lottery','Lottery odds']]};
+const PARENT={power:'season'};Object.entries(HUBS).forEach(([p,l])=>l.forEach(([k])=>{const b=k.split('-')[0];if(b!==p)PARENT[b]=p}));
+const hubStrip=(key,param)=>{const p=PARENT[key]||key,tabs=HUBS[p];if(!tabs)return null;const cur=key+(key==='picks'&&param==='lottery'?'-lottery':'');
+  return h('div',{class:'chips',style:'margin:0 0 14px',role:'tablist'},tabs.map(([k,l])=>h('a',{class:'chip'+(cur===k||(k==='owners'&&key==='owners')?' on':''),href:'#'+k,role:'tab','aria-selected':String(cur===k),style:'text-decoration:none'},l)))};
 const SEC_TITLE=Object.fromEntries(SECTIONS.map(s=>[s[0],s[1]]));
 const menupop=h('nav',{id:'menupop','aria-label':'Sections'},h('a',{class:'home',href:'#front','data-k':'front'},'Home'),SECTIONS.map(([k,tt])=>h('a',{href:'#'+k,'data-k':k},tt)));
 document.body.append(menupop);
@@ -689,6 +693,7 @@ function rafters(){
   return wrap;
 }
 function storyImg(d){return d.img?h('figure',{class:'sfig'},h('img',{src:d.img,alt:d.imgAlt||'',loading:'lazy',onerror:function(){this.parentNode.remove()}}),d.imgCap?h('figcaption',null,d.imgCap):null):null}
+function storyLink(d){return d.link?h('p',null,h('a',{href:d.link[0]},d.link[1]+' →')):null}
 function story(d,lead){
   return h('article',{class:'story'+(lead?' lead':''),id:d.id},
     h('span',{class:'tag'},d.tag),
@@ -696,7 +701,7 @@ function story(d,lead){
     h('p',{class:'deck'},d.deck),
     h('div',{class:'by'},'By the NFBA Hub reporter · From: '+d.src),
     storyImg(d),
-    d.body.map(p=>h('p',null,p)));
+    d.body.map(p=>h('p',null,p)),storyLink(d));
 }
 function homeView(){
   const frag=h('div');
@@ -717,7 +722,7 @@ function newsView(param){
   const feed=h('div',{class:'feed'});
   DISPATCHES.filter(d=>d!==lead).forEach(d=>feed.append(h('details',null,
     h('summary',null,h('span',{class:'tag'},d.tag),h('h3',null,d.head),h('p',{class:'deck'},d.deck)),
-    h('div',{class:'story'},h('div',{class:'by'},'By the NFBA Hub reporter · From: '+d.src),storyImg(d),d.body.map(p=>h('p',null,p))))));
+    h('div',{class:'story'},h('div',{class:'by'},'By the NFBA Hub reporter · From: '+d.src),storyImg(d),d.body.map(p=>h('p',null,p)),storyLink(d)))));
   frag.append(h('section',{class:'blk'},h('h2',null,'More dispatches'),feed));
   return frag;
 }
@@ -990,14 +995,16 @@ function cupKO(){
 
 const SGROUPS=[
  {k:'cup',t:'NFBA Cup',ac:'#c9871a',href:'#cup-2026',subs:[['cup','NFBA Cup']]},
- {k:'playoffs',t:'Playoffs',ac:'#1d4f91',subs:[['playoffs','Playoff picture'],['lottery','Draft lottery']]},
+ {k:'power',t:'Power Rankings',ac:'#1a7678',href:'#power',subs:[['power','Power']]},
+ {k:'playoffs',t:'Playoffs',ac:'#1d4f91',subs:[['playoffs','Playoff picture']]},
  {k:'analytics',t:'Analytics',ac:'#1a7678',subs:[['luck','Luck'],['roto','Roto scoreboard'],['proj','Projections']]},
  {k:'recap',t:'Weekly recap',ac:'#c43e3a',subs:[['recap','Weekly recap']]},
  {k:'awards',t:'Awards race',ac:'#6a4ba8',subs:[['awards','Awards race']]},
  {k:'uniforms',t:'Uniforms',ac:'#c43e3a',subs:[['uniforms','Uniforms']]}];
 function sgLive(g){
   if(g.k==='cup'){const K=CUR.cup27_ko,f=K&&K.final;if(f&&f.as!=null&&f.bs!=null)return normT(f.bs>f.as?f.b:f.a)+' won the 2026 Cup';return 'Bracket, group play and champions'}
-  if(g.k==='playoffs')return 'Seeding, Play-In, what-if machine and draft lottery';
+  if(g.k==='power')return 'Week '+PW.wk+' Power Score and movers';
+  if(g.k==='playoffs')return 'Seeding, Play-In and the what-if machine';
   if(g.k==='analytics')return 'Luck, roto scoreboard and projections';
   if(g.k==='recap')return 'Week '+PW.wk+' results and game of the week';
   if(g.k==='awards')return 'Team and player awards, updated weekly';
@@ -1093,7 +1100,7 @@ function rotoView(){
   });
   const rows=teams.map(t=>({name:t,vals:R.rows[t],pts:pts[t],tot:pts[t].reduce((a,b)=>a+b,0)}));
   const frag=h('div');
-  frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('roto'));
+  frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('roto'),h('p',{class:'note',style:'margin:0 0 12px'},'Head-to-head standings are on the ',h('a',{href:'#season'},'Season 15 page'),'.'));
   frag.append(h('section',{class:'blk'},h('h2',null,'Roto scoreboard'),
     h('p',{class:'sub'},`Season totals in the stats ESPN tracks on its standings page, through ${R.asof}. In each category the best team earns ${n} points and the worst earns 1, then the points are added up. This is a fun side view and does not affect the real standings.`),
     h('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px'},
@@ -1311,7 +1318,7 @@ function playoffView(){
   const rows=ord.map(t=>{const os=opps[t].filter(Boolean);return{t,seed:seed[t],w:W(t),l:L(t),pct:P.pct[t],d4:W(t)-w4,d8:W(t)-w8,sos:os.reduce((s,o)=>s+wp(o),0)/os.length,next:opps[t][0],max:W(t)+left}});
   const grp=s=>s<=4?'Direct playoff spot':s<=8?'Play-In':'Out for now';
   const frag=h('div');
-  frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('playoffs'));
+  frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('playoffs'),h('p',{class:'note',style:'margin:0 0 12px'},'Full ESPN standings are on the ',h('a',{href:'#season'},'Season 15 page'),'. Draft lottery odds are in ',h('a',{href:'#picks-lottery'},'Draft Picks'),'.'));
   const sd=n=>ord[n-1];
   const slot=(s)=>h('div',{style:'display:flex;gap:8px;align-items:center;padding:5px 0'},h('b',{style:'min-width:22px;color:var(--muted)'},'#'+s),tlabel(sd(s),TEAM_OWNER),h('span',{class:'muted',style:'margin-left:auto'},W(sd(s))+'–'+L(sd(s))));
   frag.append(h('section',{class:'blk'},h('h2',null,'Playoff picture'),
@@ -1448,7 +1455,6 @@ function seasonView(param){
   const best=Math.max(...rows.map(r=>r.w)),leaders=rows.filter(r=>r.w===best);
   const dc=S.find(r=>r.y===LAST&&r.s==='champ'),dcNow=rows.find(r=>r.o===dc.o);
   const last=n=>n.split(' ').slice(-1)[0];
-  frag.append(h('a',{class:'backlink',href:'#power',style:'margin:0 0 10px'},`Power rankings through Week ${PW.wk} →`));
   frag.append(h('div',{class:'callout'},h('b',null,'Season 15 is in progress. '),`Record-book records are through ${played} games. ESPN standings, which include bonus wins and losses, are through ${Math.max(...Object.values(ESPN27).map(e=>e.w+e.l))} games, with ${CUR.pit27_left.weeks} weeks remaining.`));
   const eRows=rows.map(r=>({...r,e:ESPN27[OWNER_TEAM[r.o]]||{w:0,l:0}})),eBest=Math.max(...eRows.map(r=>r.e.w)),eLead=eRows.filter(r=>r.e.w===eBest),eG=eLead[0].e.w+eLead[0].e.l;
   const nm=l=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
@@ -1475,8 +1481,7 @@ function seasonView(param){
     h('p',{class:'note'},'Bonus W–L is the ESPN record minus the record-book record, so it is worked out here and not entered separately. GB 4th / GA 5th is each team’s gap to the 4th-place spot or lead over 5th. Magic number is shown as written. This is a snapshot, not a final result.')));
   frag.append(h('section',{class:'blk'},h('h2',null,'Trend against last season'),h('p',{class:'sub'},`Win percentage in ${LAST} (open ring) and ${LIVE} so far (filled dot). Blue means up, orange means down.`),
     h('div',{class:'card'},trendChart(rows),h('p',{class:'note'},`${played} games is still a small sample, so these positions can move quickly.`))));
-  frag.append(gotwSection(CUR.gotw27,'Game of the Week',TEAM_OWNER));
-  frag.append(h('p',{class:'note'},'All ten 2027 teams are matched to their owners: team names appear next to owner names in the standings, Play-In and Game of the Week sections.'));
+  frag.append(h('p',{class:'note'},'All ten 2027 teams are matched to their owners: team names appear next to owner names in the standings, and Play-In sections.'));
   return frag;
 }
 
@@ -1676,7 +1681,8 @@ function ownerPlayers(name){
 
 /* picks */
 let draftYear=2027;
-function picksView(){
+function picksView(param){
+  if(param==='lottery')return lotteryView();
   const frag=h('div');
   frag.append(h('section',{class:'blk'},h('h2',null,'Draft pick tracker'),h('p',{class:'sub'},'Every non-keeper pick that is not held by its original owner. Net is picks acquired minus picks sent away.'),
     h('div',{class:'chips',id:'dchips'}),h('div',{id:'dview'})));
@@ -1859,7 +1865,7 @@ function powerView(){
   const N=PW.wk,T=PW.teams,rk=(t,w)=>PW.rank[t][w-1],sc=(t,w)=>PW.score[t][w-1];
   const rows=T.map(t=>({name:t,o:TEAM_OWNER[normT(t)],rank:rk(t,N),last:N>1?rk(t,N-1):rk(t,N),score:sc(t,N),...PW.w7[t]})).sort((a,b)=>a.rank-b.rank);
   const frag=h('div');
-  frag.append(h('a',{class:'backlink',href:'#season'},'← Season 15'),h('div',{style:'margin:10px 0 0'},shareBtn('Share the rankings','power')));
+  frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('power'),h('div',{style:'margin:0'},shareBtn('Share the rankings','power')));
   frag.append(h('section',{class:'blk',style:'margin-top:14px'},h('h2',null,`Power rankings · Week ${N}`),
     h('p',{class:'sub'},'Power Score puts every team on one scale where 50 is the league average and higher is better. It blends scoring, results against who you played, all-play record and actual record. It does not project anything.')));
   /* table */
@@ -2341,6 +2347,7 @@ function legacyHash(raw){
   let m;
   if(raw==='ledger')return 'picks';
   if(raw==='season-cup')return 'cup-2026';
+  if(raw==='season-lottery')return 'picks-lottery';
   if(raw==='uniforms')return 'season-uniforms';
   if((m=/^history-(\d{4})$/.exec(raw)))return 'seasons-'+m[1];
   if(raw==='history'||raw.startsWith('history-'))return 'records';
@@ -2458,7 +2465,7 @@ function buildChrome(key){
     tb.dataset.b='1';
     [['front','Home'],['season','Season'],['power','Power'],['records','Records']].forEach(([k,l])=>tb.append(h('a',{href:'#'+k,'data-k':k},icon(k),h('span',null,l))));
     const m=h('button',{type:'button',onclick:e=>{e.stopPropagation();const o=menupop.classList.toggle('open');menubtn.setAttribute('aria-expanded',String(o))}},icon('more'),h('span',null,'More'));tb.append(m);
-    const st=$('#stabs');[['season','Season 15'],['power','Power'],['seasons','Seasons'],['records','Records'],['ratings','Ratings'],['players','Players'],['noncharter','Extras']].forEach(([k,l])=>st.append(h('a',{href:'#'+k,'data-k':k},l)));
+    const st=$('#stabs');[['season','Season 15'],['power','Power'],['cup','Cup'],['seasons','Seasons'],['records','Records'],['players','Players'],['owners','Owners']].forEach(([k,l])=>st.append(h('a',{href:'#'+k,'data-k':k},l)));
     buildTicker();
     const L=lastWeek(),cup=CUR.cup27_ko&&CUR.cup27_ko.final;
     const PIN=Date.UTC(2027,1,1,5,0,0),dleft=Math.ceil((PIN-Date.now())/864e5);
@@ -2516,7 +2523,6 @@ function playoffWatch(){
 function lotteryView(){
   const {P,ord,rows,N}=simCore(),f=simF,LOT=[40,25,20,15];
   const frag=h('div');
-  frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('lottery'));
   const sorted=rows.slice().sort((a,b)=>b.pk[0]-a.pk[0]||b.lot-a.lot);
   const top=sorted[0];
   frag.append(h('section',{class:'blk'},h('h2',null,'Draft lottery'),
@@ -2526,7 +2532,7 @@ function lotteryView(){
     h('div',{class:'tbl-wrap'},h('table',{class:'hm'},h('thead',null,h('tr',null,h('th',{scope:'col'},'Team'),h('th',{class:'r',scope:'col'},'Seed now'),h('th',{class:'r',scope:'col'},'In the lottery'),[1,2,3,4].map(k=>h('th',{class:'r',scope:'col'},k===1?'No. 1 pick':'No. '+k+' pick')))),
       h('tbody',null,sorted.map(r=>h('tr',null,h('td',null,tlabel(r.t,TEAM_OWNER)),h('td',{class:'r'},ord.indexOf(r.t)+1),h('td',{class:'r'},h('b',null,f(r.lot)+'%')),
         r.pk.map(v=>h('td',{class:'r hmc',style:`background:color-mix(in srgb,var(--hot) ${Math.round(Math.min(v,40)/40*60)}%,transparent);font-size:14px`},v<0.5?'':f(v)+'%')))))),
-    h('p',{class:'note'},`Chances come from ${N.toLocaleString()} simulated finishes, the same ones as the Projections tab. A team is in the lottery when it finishes 9th or 10th, or loses in the Play-In.`)));
+    h('p',{class:'note'},`Chances come from ${N.toLocaleString()} simulated finishes, the same ones as the Projections page. A team is in the lottery when it finishes 9th or 10th, or loses in the Play-In. `,h('a',{href:'#season-proj'},'How the simulations work'),'.')));
   frag.append(h('section',{class:'blk'},h('div',{class:'grid2'},
     h('div',{class:'card'},h('h3',null,'The odds, as written'),
       h('div',{class:'tbl-wrap',style:'margin-top:10px'},h('table',null,h('thead',null,h('tr',null,h('th',null,'Consolation finish'),h('th',{class:'r'},'Chance at No. 1'))),h('tbody',null,['7th place','8th place','9th place','10th place'].map((p,i)=>h('tr',null,h('td',null,p),h('td',{class:'r'},h('b',null,LOT[i]+'%')))))))),
@@ -2811,12 +2817,12 @@ function route(){
   let raw=(location.hash||'#front').slice(1);
   const lg=legacyHash(raw);if(lg){history.replaceState(null,'','#'+lg);raw=lg}
   const i=raw.indexOf('-');const k=i<0?raw:raw.slice(0,i),param=i<0?'':raw.slice(i+1);
-  const key=(k==='front'||SECTIONS.some(s=>s[0]===k))?k:'front';
-  $('#homemast').hidden=key!=='front';$('#slim').hidden=key==='front';$('#slimsec').textContent=SEC_TITLE[key]||'';
-  document.querySelectorAll('#menupop a').forEach(a=>a.getAttribute('data-k')===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const key=(k==='front'||SECTIONS.some(s=>s[0]===k)||PARENT[k])?k:'front';
+  $('#homemast').hidden=key!=='front';$('#slim').hidden=key==='front';$('#slimsec').textContent=SEC_TITLE[PARENT[key]||key]||'';
+  document.querySelectorAll('#menupop a').forEach(a=>a.getAttribute('data-k')===(PARENT[key]||key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   closeMenu();buildChrome(key);
-  const v={noncharter:()=>nonCharterView(param),front:homeView,news:()=>newsView(param),season:()=>seasonView(param),power:powerView,players:()=>playersView(param),rivalries:()=>rivalriesView(param),compare:()=>compareView(param),seasons:()=>seasonsView(param),ratings:()=>ratingsView(param),records:recordsView,owners:()=>ownersView(param),franchises:()=>franchisesView(param),picks:picksView,cup:()=>cupHubView(param)}[key]();
-  view.replaceChildren(v);applyCase();
+  const v={noncharter:()=>nonCharterView(param),front:homeView,news:()=>newsView(param),season:()=>seasonView(param),power:powerView,players:()=>playersView(param),rivalries:()=>rivalriesView(param),compare:()=>compareView(param),seasons:()=>seasonsView(param),ratings:()=>ratingsView(param),records:recordsView,owners:()=>ownersView(param),franchises:()=>franchisesView(param),picks:()=>picksView(param),cup:()=>cupHubView(param)}[key]();
+  view.replaceChildren(v);{const hs=hubStrip(key,param);if(hs)view.prepend(hs)}applyCase();
   tip.style.opacity=0;
   if(key==='owners'&&param)setTimeout(()=>{const p=$('#prof');p&&p.scrollIntoView({block:'start'})},0);
   else window.scrollTo(0,0);
