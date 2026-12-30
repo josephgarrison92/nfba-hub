@@ -985,7 +985,7 @@ function cupKO(){
 }
 
 const SGROUPS=[
- {k:'cup',t:'NFBA Cup',ac:'#c9871a',subs:[['cup','NFBA Cup']]},
+ {k:'cup',t:'NFBA Cup',ac:'#c9871a',href:'#cup-2026',subs:[['cup','NFBA Cup']]},
  {k:'playoffs',t:'Playoffs',ac:'#1d4f91',subs:[['playoffs','Playoff picture'],['lottery','Draft lottery']]},
  {k:'analytics',t:'Analytics',ac:'#1a7678',subs:[['luck','Luck'],['roto','Roto scoreboard'],['proj','Projections']]},
  {k:'recap',t:'Weekly recap',ac:'#c43e3a',subs:[['recap','Weekly recap']]},
@@ -1000,10 +1000,10 @@ function sgLive(g){
   return 'Record in every jersey set';
 }
 function seasonTabs(cur){
-  if(cur==='')return h('div',{class:'htiles mini'},SGROUPS.map(g=>h('a',{class:'htile',href:'#season-'+g.subs[0][0],style:'--ac:'+g.ac},h('b',null,g.t),h('span',null,sgLive(g)))));
+  if(cur==='')return h('div',{class:'htiles mini'},SGROUPS.map(g=>h('a',{class:'htile',href:g.href||'#season-'+g.subs[0][0],style:'--ac:'+g.ac},h('b',null,g.t),h('span',null,sgLive(g)))));
   const grp=SGROUPS.find(g=>g.subs.some(s=>s[0]===cur));
   const chip=(href,label,on)=>h('a',{class:'chip'+(on?' on':''),href,'aria-current':on?'page':null,style:'text-decoration:none'},label);
-  const wrap=h('div',{style:'margin:0 0 14px'},h('div',{class:'chips',style:'margin:0'},SGROUPS.map(g=>chip('#season-'+g.subs[0][0],g.t,g===grp))));
+  const wrap=h('div',{style:'margin:0 0 14px'},h('div',{class:'chips',style:'margin:0'},SGROUPS.map(g=>chip(g.href||'#season-'+g.subs[0][0],g.t,g===grp))));
   if(grp&&grp.subs.length>1)wrap.append(h('div',{class:'chips',style:'margin:8px 0 0'},grp.subs.map(([p,l])=>chip('#season-'+p,l,p===cur))));
   return wrap;
 }
@@ -1474,11 +1474,8 @@ function seasonView(param){
     h('p',{class:'note'},'Bonus W–L is the ESPN record minus the record-book record, so it is worked out here and not entered separately. GB 4th / GA 5th is each team’s gap to the 4th-place spot or lead over 5th. Magic number is shown as written. This is a snapshot, not a final result.')));
   frag.append(h('section',{class:'blk'},h('h2',null,'Trend against last season'),h('p',{class:'sub'},`Win percentage in ${LAST} (open ring) and ${LIVE} so far (filled dot). Blue means up, orange means down.`),
     h('div',{class:'card'},trendChart(rows),h('p',{class:'note'},`${played} games is still a small sample, so these positions can move quickly.`))));
-  // cup bracket
-  frag.append(h('section',{class:'blk'},h('h2',null,'2026 NFBA Cup'),h('p',{class:'sub'},'Knockout bracket. The top four teams from group play advanced.'),cupKO(),
-    h('a',{class:'backlink',href:'#season-cup',style:'margin:0'},'Group play and point differential →')));
   frag.append(gotwSection(CUR.gotw27,'Game of the Week',TEAM_OWNER));
-  frag.append(h('p',{class:'note'},'All ten 2027 teams are matched to their owners: team names appear next to owner names in the standings, Cup, Play-In and Game of the Week sections.'));
+  frag.append(h('p',{class:'note'},'All ten 2027 teams are matched to their owners: team names appear next to owner names in the standings, Play-In and Game of the Week sections.'));
   return frag;
 }
 
@@ -2342,6 +2339,7 @@ function ownerH2H(name){
 function legacyHash(raw){
   let m;
   if(raw==='ledger')return 'picks';
+  if(raw==='season-cup')return 'cup-2026';
   if(raw==='uniforms')return 'season-uniforms';
   if((m=/^history-(\d{4})$/.exec(raw)))return 'seasons-'+m[1];
   if(raw==='history'||raw.startsWith('history-'))return 'records';
