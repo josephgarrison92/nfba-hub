@@ -367,6 +367,7 @@ nav.stabs,#tabbar{margin-top:0}.stabs a,#tabbar a{border-bottom:0}
 
 .htiles.mini{margin:0 0 18px;gap:10px}.htiles.mini .htile{min-height:86px;padding:13px 15px}.htiles.mini .htile b{font-size:21px}.htiles.mini .htile span{font-size:14px;line-height:1.3}.htiles.mini .htile::after{width:70px;height:70px;right:-20px;bottom:-20px;border-width:8px}
 @media(max-width:560px){.htiles.mini{gap:8px}.htiles.mini .htile{min-height:84px;padding:11px 12px}.htiles.mini .htile b{font-size:18px}.htiles.mini .htile span{font-size:13px}}
+.sfig{margin:14px 0 16px;max-width:460px}.sfig img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--rule)}.sfig figcaption{margin-top:6px;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -456,6 +457,7 @@ const DISPATCHES=[
    'The Sharks, Austin Crossanoff’s team, finished the group stage 3–0 with the Cup’s best points total (2,970) and point differential (+286). They kept the top seed in the knockout round by beating Joey Garrison’s fourth-seeded Millmen.',
    'Peacox, Jackson Shelnutt’s second seed, got past the third-seeded Assassins of Kirk Slay. The final matched the top two seeds, and the Sharks won it 1,052–997 for Crossanoff’s second Cup title after 2025.',
    'The River Otters, Gus Golden’s team, went 0–3 in group play even though their 2,957 points ranked second. They also allowed the most points, 3,139.'],
+  img:'news/cup-2026.jpg',imgAlt:'NFBA Digest cover: the South Beach Sharks celebrate with the NFBA Cup trophy.',imgCap:'The NFBA Digest Cup Kings special edition.',
   src:'2026 NFBA Cup'},
  {id:'gotw27',tag:'Game of the Week',head:'Cadets and Millmen lead the 2027 Game of the Week at 2–0',
   deck:'The Cadets won the featured games in Weeks 5 and 7. The Millmen added a win over Nightmare in Week 9, 1,092–1,003. The Sharks beat Peacox 1,052–997 in Week 10.',
@@ -686,12 +688,14 @@ function rafters(){
   });
   return wrap;
 }
+function storyImg(d){return d.img?h('figure',{class:'sfig'},h('img',{src:d.img,alt:d.imgAlt||'',loading:'lazy',onerror:function(){this.parentNode.remove()}}),d.imgCap?h('figcaption',null,d.imgCap):null):null}
 function story(d,lead){
   return h('article',{class:'story'+(lead?' lead':''),id:d.id},
     h('span',{class:'tag'},d.tag),
     lead?h('h2',null,d.head):h('h3',null,d.head),
     h('p',{class:'deck'},d.deck),
     h('div',{class:'by'},'By the NFBA Hub reporter · From: '+d.src),
+    storyImg(d),
     d.body.map(p=>h('p',null,p)));
 }
 function homeView(){
@@ -713,7 +717,7 @@ function newsView(param){
   const feed=h('div',{class:'feed'});
   DISPATCHES.filter(d=>d!==lead).forEach(d=>feed.append(h('details',null,
     h('summary',null,h('span',{class:'tag'},d.tag),h('h3',null,d.head),h('p',{class:'deck'},d.deck)),
-    h('div',{class:'story'},h('div',{class:'by'},'By the NFBA Hub reporter · From: '+d.src),d.body.map(p=>h('p',null,p))))));
+    h('div',{class:'story'},h('div',{class:'by'},'By the NFBA Hub reporter · From: '+d.src),storyImg(d),d.body.map(p=>h('p',null,p))))));
   frag.append(h('section',{class:'blk'},h('h2',null,'More dispatches'),feed));
   return frag;
 }
