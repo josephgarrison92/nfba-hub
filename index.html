@@ -643,7 +643,8 @@ const SECTIONS=[
  ['rivalries','Rivalries','Head-to-head records for every pairing.','#c43e3a'],
  ['compare','Compare','Put any two owners side by side.','#1d4f91'],
  ['news','News','Dispatches from the league reporter.','#5b8bd6'],
- ['ledger','Ledger','The draft pick ledger and the cup archive.','#6a4ba8'],
+ ['picks','Draft Picks','Every traded pick, by draft year, and who holds what.','#6a4ba8'],
+ ['cup','NFBA Cup','Every NFBA Cup since 2023: brackets, group play and champions.','#c9871a'],
  ['noncharter','Non-Charter Teams','The extra teams from the years the league was larger than ten.','#c9871a']];
 const SEC_TITLE=Object.fromEntries(SECTIONS.map(s=>[s[0],s[1]]));
 const menupop=h('nav',{id:'menupop','aria-label':'Sections'},h('a',{class:'home',href:'#front','data-k':'front'},'Home'),SECTIONS.map(([k,tt])=>h('a',{href:'#'+k,'data-k':k},tt)));
@@ -990,9 +991,9 @@ function cupGames(){
   const wks=[2,4,6];
   return wks.map(wk=>({wk,games:gs.filter(g=>g.wk===wk).map(g=>({a:tm(g.x),b:tm(g.z),sa:g.sx,sb:g.sz}))}));
 }
-function cupView(){
+function cupView(embed){
   const frag=h('div'),cup=CUR.cup27,K=CUR.cup27_ko,CW=cupGames();
-  frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('cup'));
+  if(!embed)frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('cup'));
   const fin=K&&K.final,done=fin&&fin.as!=null&&fin.bs!=null;
   const champ=done?normT(fin.bs>fin.as?fin.b:fin.a):null,runner=done?normT(fin.bs>fin.as?fin.a:fin.b):null;
   const cs=s=>cup.find(c=>normT(c.team)===s);
@@ -1653,24 +1654,35 @@ function ownerPlayers(name){
     h('p',{class:'note'},'From ESPN draft results and end-of-season rosters. Select a player for the full history.'));
 }
 
-/* ledger */
+/* picks */
 let draftYear=2027;
-function ledgerView(){
+function picksView(){
   const frag=h('div');
-  frag.append(h('section',{class:'blk'},h('h2',null,'Draft pick ledger'),h('p',{class:'sub'},'Every non-keeper pick that is not held by its original owner. Net is picks acquired minus picks sent away.'),
+  frag.append(h('section',{class:'blk'},h('h2',null,'Draft pick tracker'),h('p',{class:'sub'},'Every non-keeper pick that is not held by its original owner. Net is picks acquired minus picks sent away.'),
     h('div',{class:'chips',id:'dchips'}),h('div',{id:'dview'})));
-  const c=h('section',{class:'blk'},h('h2',null,'Cup archive'),h('p',{class:'sub'},'Group-play and knockout scoring for the league’s tournaments.'));
-  const hiTop=(g,n=3)=>new Set(g.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(a=>a[1]));
-  const dd=CUR.dd,i26=CUR.ist26,i24=CUR.ist24;
-  const ddK=dd.ko.indexOf(Math.max(...dd.ko.map(v=>v||0))),iK=i26.ko.indexOf(Math.max(...i26.ko.map(v=>v||0)));
-  c.append(h('div',{class:'grid3'},
-    h('div',{class:'card'},h('h3',null,'NFBA Cup 2025'),h('p',{class:'note',style:'margin:4px 0 8px'},'Group-play total. Blue teams reached the knockout; gold marks the champion.'),barList(i26.teams,i26.group,hiTop(i26.group),iK)),
-    h('div',{class:'card'},h('h3',null,'NFBA Cup 2024'),h('p',{class:'note',style:'margin:4px 0 8px'},'Group-play total. Blue teams reached the knockout; gold marks the champion.'),barList(dd.teams,dd.group,hiTop(dd.group),ddK)),
-    h('div',{class:'card'},h('h3',null,'NFBA Cup 2026'),h('p',{class:'note',style:'margin:4px 0 8px'},'Points for after three group games. The Cup is still in progress.'),barList(CUR.cup27.map(c=>c.team),CUR.cup27.map(c=>c.pf),new Set([0]))),
-    h('div',{class:'card'},h('h3',null,'NFBA Cup 2023'),h('p',{class:'note',style:'margin:4px 0 8px'},'Total points across ten matchdays. The workbook has no knockout round for this event.'),barList(i24.teams,i24.total))));
-  c.append(h('p',{class:'note'},'NFBA Cup 2024 knockout totals: '+dd.teams.map((t,i)=>dd.ko[i]?`${t} ${dd.ko[i]}`:null).filter(Boolean).join(', ')+'. NFBA Cup 2025 knockout totals: '+i26.teams.map((t,i)=>i26.ko[i]?`${t} ${i26.ko[i]}`:null).filter(Boolean).join(', ')+'.'));
-  frag.append(c);
   setTimeout(drawDraft,0);
+  return frag;
+}
+let cupYear=2026;
+function cupHubView(param){
+  const yrs=[2026,2025,2024,2023];
+  if(param&&yrs.includes(+param))cupYear=+param;
+  const frag=h('div'),dd=CUR.dd,i26=CUR.ist26,i24=CUR.ist24;
+  frag.append(h('section',{class:'blk'},h('h2',null,'NFBA Cup'),h('p',{class:'sub'},'The league’s in-season tournament. Pick a year to see how it played out.'),
+    h('div',{class:'chips'},yrs.map(y=>h('button',{class:'chip','aria-pressed':String(y===cupYear),onclick:()=>{location.hash='#cup-'+y}},y+' Cup')))));
+  if(cupYear===2026){frag.append(cupView(true));return frag}
+  const own=Object.fromEntries(CUP_CHAMPS.map(([y,o])=>[y-1,o]));
+  const hiTop=(g,n=3)=>new Set(g.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(a=>a[1]));
+  const kIdx=k=>k.indexOf(Math.max(...k.map(v=>v||0)));
+  const koLine=(d)=>d.teams.map((t,i)=>d.ko[i]?`${t} ${d.ko[i]}`:null).filter(Boolean).join(', ');
+  const champ=own[cupYear];
+  const sec=h('section',{class:'blk'},h('h2',null,cupYear+' NFBA Cup'));
+  sec.append(h('div',{class:'card',style:'max-width:520px;margin:0 0 14px'},h('small',{class:'muted'},'Cup champion'),h('div',{style:'font:800 26px var(--display)'},champ),cupYear===2025?h('div',null,'Team: '+i26.teams[kIdx(i26.ko)]):cupYear===2024?h('div',null,'Team: '+dd.teams[kIdx(dd.ko)]):null,
+    h('div',{class:'muted'},cupYear===2023?'First Cup, played as the In-Season Tournament.':'')));
+  if(cupYear===2025)sec.append(h('div',{class:'card'},h('h3',null,'Group-play total'),h('p',{class:'note',style:'margin:4px 0 8px'},'Blue teams reached the knockout; gold marks the champion.'),barList(i26.teams,i26.group,hiTop(i26.group),kIdx(i26.ko))),h('p',{class:'note'},'Knockout totals: '+koLine(i26)+'.'));
+  else if(cupYear===2024)sec.append(h('div',{class:'card'},h('h3',null,'Group-play total'),h('p',{class:'note',style:'margin:4px 0 8px'},'Blue teams reached the knockout; gold marks the champion.'),barList(dd.teams,dd.group,hiTop(dd.group),kIdx(dd.ko))),h('p',{class:'note'},'Knockout totals: '+koLine(dd)+'.'));
+  else sec.append(h('div',{class:'card'},h('h3',null,'Total points'),h('p',{class:'note',style:'margin:4px 0 8px'},'Total points across ten matchdays. The workbook has no knockout round for this event.'),barList(i24.teams,i24.total)));
+  frag.append(sec);
   return frag;
 }
 const DNOTES={2024:'Note in the sheet: John’s 10th-round pick goes to Joey (via Austin) for Pick Em.',2026:'Note in the sheet: Trae gets either Gus’s or Kirk’s 6th-round pick from Gus, whichever is higher, from the 2024-season Curry/JB deal.'};
@@ -2307,6 +2319,7 @@ function ownerH2H(name){
 /* ---------- router ---------- */
 function legacyHash(raw){
   let m;
+  if(raw==='ledger')return 'picks';
   if((m=/^history-(\d{4})$/.exec(raw)))return 'seasons-'+m[1];
   if(raw==='history'||raw.startsWith('history-'))return 'records';
   if((m=/^recap(?:-(awards|trades))?$/.exec(raw)))return 'seasons-2026'+(m[1]?'-'+m[1]:'-recap');
@@ -2780,12 +2793,12 @@ function route(){
   $('#homemast').hidden=key!=='front';$('#slim').hidden=key==='front';$('#slimsec').textContent=SEC_TITLE[key]||'';
   document.querySelectorAll('#menupop a').forEach(a=>a.getAttribute('data-k')===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   closeMenu();buildChrome(key);
-  const v={noncharter:()=>nonCharterView(param),front:homeView,news:()=>newsView(param),season:()=>seasonView(param),power:powerView,uniforms:uniformsView,players:()=>playersView(param),rivalries:()=>rivalriesView(param),compare:()=>compareView(param),seasons:()=>seasonsView(param),ratings:()=>ratingsView(param),records:recordsView,owners:()=>ownersView(param),franchises:()=>franchisesView(param),ledger:ledgerView}[key]();
+  const v={noncharter:()=>nonCharterView(param),front:homeView,news:()=>newsView(param),season:()=>seasonView(param),power:powerView,uniforms:uniformsView,players:()=>playersView(param),rivalries:()=>rivalriesView(param),compare:()=>compareView(param),seasons:()=>seasonsView(param),ratings:()=>ratingsView(param),records:recordsView,owners:()=>ownersView(param),franchises:()=>franchisesView(param),picks:picksView,cup:()=>cupHubView(param)}[key]();
   view.replaceChildren(v);applyCase();
   tip.style.opacity=0;
   if(key==='owners'&&param)setTimeout(()=>{const p=$('#prof');p&&p.scrollIntoView({block:'start'})},0);
   else window.scrollTo(0,0);
-  document.title={noncharter:'Non-Charter Teams · The NFBA Hub',front:'The NFBA Hub',news:'News · The NFBA Hub',season:'Season 15 · The NFBA Hub',power:'Power Rankings · The NFBA Hub',uniforms:'Uniforms · The NFBA Hub',seasons:'Seasons · The NFBA Hub',ratings:'Ratings · The NFBA Hub',records:'Records · The NFBA Hub',owners:'Owners · The NFBA Hub',players:'Players · The NFBA Hub',rivalries:'Rivalries · The NFBA Hub',compare:'Compare · The NFBA Hub',franchises:'Charters · The NFBA Hub',ledger:'Ledger · The NFBA Hub'}[key];
+  document.title={noncharter:'Non-Charter Teams · The NFBA Hub',front:'The NFBA Hub',news:'News · The NFBA Hub',season:'Season 15 · The NFBA Hub',power:'Power Rankings · The NFBA Hub',uniforms:'Uniforms · The NFBA Hub',seasons:'Seasons · The NFBA Hub',ratings:'Ratings · The NFBA Hub',records:'Records · The NFBA Hub',owners:'Owners · The NFBA Hub',players:'Players · The NFBA Hub',rivalries:'Rivalries · The NFBA Hub',compare:'Compare · The NFBA Hub',franchises:'Charters · The NFBA Hub',picks:'Draft Picks · The NFBA Hub',cup:'NFBA Cup · The NFBA Hub'}[key];
 }
 
 /* ---------- era-adjusted ratings ---------- */
