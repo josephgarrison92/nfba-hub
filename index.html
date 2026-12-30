@@ -368,6 +368,13 @@ nav.stabs,#tabbar{margin-top:0}.stabs a,#tabbar a{border-bottom:0}
 .htiles.mini{margin:0 0 18px;gap:10px}.htiles.mini .htile{min-height:86px;padding:13px 15px}.htiles.mini .htile b{font-size:21px}.htiles.mini .htile span{font-size:14px;line-height:1.3}.htiles.mini .htile::after{width:70px;height:70px;right:-20px;bottom:-20px;border-width:8px}
 @media(max-width:560px){.htiles.mini{gap:8px}.htiles.mini .htile{min-height:84px;padding:11px 12px}.htiles.mini .htile b{font-size:18px}.htiles.mini .htile span{font-size:13px}}
 .sfig{margin:14px 0 16px;max-width:460px}.sfig img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--rule)}.sfig figcaption{margin-top:6px;font-size:13px;color:var(--muted)}
+.pwdet>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:14px;background:var(--card);border:1px solid var(--rule)}
+.pwdet>summary::-webkit-details-marker{display:none}.pwdet[open]>summary{margin-bottom:14px}
+.pwdet>summary:hover{border-color:var(--court)}.pwdet>summary:focus-visible{outline:2px solid var(--court);outline-offset:2px}
+.pwh{display:flex;flex-direction:column;gap:4px;min-width:0}.pwh h2{margin:0}.pwsum{color:var(--muted);font-size:14.5px;line-height:1.35}
+.pwtog{flex:none;font:700 13px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#E9F0FF}
+.pwtog::before{content:"Show"}.pwdet[open] .pwtog::before{content:"Hide"}
+@media(max-width:520px){.pwdet>summary{padding:12px 13px}.pwsum{font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -2516,7 +2523,8 @@ function playoffWatch(){
     h('div',{class:'bk'},h('h4',null,'Play-In Game 1'),slot(4),h('div',{class:'vs'},'VS'),slot(5),h('p',null,'Winner plays the 4 seed. Loser gets a second chance.')),
     h('div',{class:'bk'},h('h4',null,'Play-In Game 2'),slot(6),h('div',{class:'vs'},'VS'),slot(7),h('p',null,'Loser is out. Winner plays the loser of Game 1.')),
     h('div',{class:'bk'},h('h4',null,'On the bubble'),h('p',{style:'margin:0'},`The direct-spot line sits between ${near(3,4)}. The Play-In line sits between ${near(7,8)}. ${left} weeks remain, and ESPN’s record counts bonus wins.`)));
-  return h('section',{class:'blk'},h('h2',null,'Playoff Watch'),h('p',{class:'sub'},'The top four seeds skip ahead, seeds five through eight fight through the Play-In, and nine and ten are out. Standings are ESPN’s order, with its tiebreakers.'),h('div',{class:'pw'},board,side),h('p',{class:'note'},`Playoff % is ESPN’s own projection as of ${P.asof}. Gap shows ESPN wins, bonus wins included, against the nearest cut line.`),h('div',{style:'margin-top:10px'},shareBtn('Share the playoff picture','playoff')));
+  const sum=`Top four: ${ord.slice(0,4).join(', ')}. Play-In: ${ord.slice(4,8).join(', ')}.`;
+  return h('section',{class:'blk'},h('details',{class:'pwdet'},h('summary',null,h('span',{class:'pwh'},h('h2',null,'Playoff Watch'),h('span',{class:'pwsum'},sum)),h('span',{class:'pwtog'})),h('p',{class:'sub'},'The top four seeds skip ahead, seeds five through eight fight through the Play-In, and nine and ten are out. Standings are ESPN’s order, with its tiebreakers.'),h('div',{class:'pw'},board,side),h('p',{class:'note'},`Playoff % is ESPN’s own projection as of ${P.asof}. Gap shows ESPN wins, bonus wins included, against the nearest cut line.`),h('div',{style:'margin-top:10px'},shareBtn('Share the playoff picture','playoff'))));
 }
 
 /* ---------- draft lottery ---------- */
