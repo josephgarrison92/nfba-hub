@@ -2483,7 +2483,7 @@ function buildChrome(key){
     buildTicker();
     const L=lastWeek(),cup=CUR.cup27_ko&&CUR.cup27_ko.final;
     const PIN=Date.UTC(2027,1,1,5,0,0),dleft=Math.ceil((PIN-Date.now())/864e5);
-    $('#mline').append(h('span',{class:'pill live'},dleft>1?dleft+' days until the Play-In':dleft===1?'1 day until the Play-In':dleft===0?'The Play-In starts today':'Season 15 · Week '+L.wk+' complete'),
+    $('#mline').append(h(dleft>=0?'a':'span',dleft>=0?{class:'pill live',href:'#season-playoffs','aria-label':'Open the playoff picture'}:{class:'pill live'},dleft>1?dleft+' days until the Play-In':dleft===1?'1 day until the Play-In':dleft===0?'The Play-In starts today':'Season 15 · Week '+L.wk+' complete'),
       cup&&cup.bs>cup.as?h('a',{class:'pill gold',href:'#news-cup27','aria-label':'Read the story: Sharks win the 2026 NFBA Cup'},'2026 NFBA Cup champion: '+normT(cup.b)):null);
   }
   const cur=k=>k===key?'page':null;
