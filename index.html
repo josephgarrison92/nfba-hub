@@ -1450,9 +1450,6 @@ function seasonView(param){
   const nm=l=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
   const dcE=ESPN27[OWNER_TEAM[dc.o]]||{w:0,l:0};
   const chase=eRows.filter(r=>r.e.w===eBest-1).map(r=>r.o);
-  frag.append(h('section',{class:'blk'},h('div',{class:'hero'},h('div',{class:'big'},eBest+'–'+eLead[0].e.l),
-    h('div',null,h('h2',null,(eLead.length===1?eLead[0].o+' leads':['','','Two','Three','Four','Five'][eLead.length]+' owners are tied atop')+' the ESPN standings'),
-      h('p',null,`After ${eG} games, with bonus wins and losses counted. Defending champion ${dc.o} is ${dcE.w}–${dcE.l}.`+(chase.length?` ${nm(chase)} ${chase.length>1?'are':'is'} a game back.`:''))))));
   const sgn=d=>(d>=0?'+':'−')+Math.abs(d).toFixed(3).replace(/^0/,'');
   const cupOf=r=>CUR.cup27.find(c=>normT(c.team)===OWNER_TEAM[r.o]);
   const pitOf=r=>CUR.pit27.find(p=>normT(p.team)===OWNER_TEAM[r.o])||{};
