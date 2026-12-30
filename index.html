@@ -448,13 +448,13 @@ const DISPATCHES=[
    'Reaper beat the Millmen 951–883, Nightmare beat the Cadets 881–794, and the Assassins beat Lukas 911–737. At the bottom, Dipesh Patel’s Night Hawks beat Gus Golden’s River Otters 815–687 and sit 7–13 with Jeremiah Marsh’s Nightmare. The Otters are 5–15.',
    'In the record book, Crossanoff is 7–3. Kirk Slay, Marsh, Mathews and Reed Slay are 6–4, Garick and Garrison are 5–5, Shelnutt is 4–6, Patel is 3–7 and Golden is 2–8. Five weeks remain.'],
   src:'Charters, Revamped Era Standings, PIT Bracket, ESPN standings'},
- {id:'cup27',tag:'NFBA Cup',head:'Sharks beat Peacox to win the 2027 NFBA Cup',
+ {id:'cup27',tag:'NFBA Cup',head:'Sharks beat Peacox to win the 2026 NFBA Cup',
   deck:'The Sharks, the top seed, won the final 1,052–997 over Peacox. Both had won their semi-finals, 812–759 over the Millmen and 624–515 over the Assassins.',
   body:[
    'The Sharks, Austin Crossanoff’s team, finished the group stage 3–0 with the Cup’s best points total (2,970) and point differential (+286). They kept the top seed in the knockout round by beating Joey Garrison’s fourth-seeded Millmen.',
    'Peacox, Jackson Shelnutt’s second seed, got past the third-seeded Assassins of Kirk Slay. The final matched the top two seeds, and the Sharks won it 1,052–997 for Crossanoff’s second Cup title after 2025.',
    'The River Otters, Gus Golden’s team, went 0–3 in group play even though their 2,957 points ranked second. They also allowed the most points, 3,139.'],
-  src:'2027 NFBA Cup'},
+  src:'2026 NFBA Cup'},
  {id:'gotw27',tag:'Game of the Week',head:'Cadets and Millmen lead the 2027 Game of the Week at 2–0',
   deck:'The Cadets won the featured games in Weeks 5 and 7. The Millmen added a win over Nightmare in Week 9, 1,092–1,003. The Sharks beat Peacox 1,052–997 in Week 10.',
   body:[
@@ -481,12 +481,12 @@ const DISPATCHES=[
    'Two of those seasons were unbeaten. Kindre Scott went 19–0 in 2014, and Joey Garrison won the title. Kirk Slay went 16–0 in 2025, and Trae Mathews won it, with Slay finishing as runner-up. Slay’s 15–1 in 2024 also ended in second place, behind Garrison.',
    'Slay has a title of his own from 2022, when he went 12–8 in the regular season.'],
   src:'Charters, Revamped Era Standings'},
- {id:'ist',tag:'Season 14 recap',head:'Diablo won the IST 2026 Cup',
+ {id:'ist',tag:'Season 14 recap',head:'Diablo won the IST 2025 Cup',
   deck:'Diablo scored 839 in the knockout round, ahead of the River Otters (702) and the Sharks (638).',
   body:[
    'The three finalists were the three highest group-play scorers: Diablo with 1,392, the River Otters with 1,332 and the Sharks with 1,316. The Assassins missed the cut by five points at 1,311.',
    'Peacox finished last in group play at 930.'],
-  src:'IST 2026'},
+  src:'IST 2025'},
  {id:'gotw',tag:'Season 14 recap',head:'Diablo led the 2026 Game of the Week board at 3–1',
   deck:'Over 14 featured matchups, the Assassins, Sharks and River Otters each finished 2–1.',
   body:[
@@ -979,7 +979,7 @@ function cupKO(){
   const g=(t,s,rk,win)=>h('div',{class:'stat',style:'padding:6px 0;'+(win?'font-weight:800':'color:var(--muted)')},h('span',{style:'text-align:left'},'#'+rk+' ',tlabel(t,TEAM_OWNER)),h('b',null,s));
   return h('div',{class:'grid2',style:'margin:0 0 16px'},
     h('div',{class:'card'},h('h3',null,'Semi-finals'),K.semis.map(m=>h('div',{style:'padding:8px 0;border-bottom:1px solid var(--rule)'},g(m.a,m.as,m.ar,m.as>m.bs),g(m.b,m.bs,m.br,m.bs>m.as)))),
-    h('div',{class:'card'},h('h3',null,'Final'),h('div',{style:'padding:8px 0'},g(K.final.a,K.final.as==null?'':K.final.as,K.final.ar,K.final.as>K.final.bs),g(K.final.b,K.final.bs==null?'':K.final.bs,K.final.br,K.final.bs>K.final.as)),K.final.as==null?h('p',{class:'note'},'Scheduled. No score yet.'):h('p',{class:'note'},normT(K.final.bs>K.final.as?K.final.b:K.final.a)+' are the 2027 NFBA Cup champions.')));
+    h('div',{class:'card'},h('h3',null,'Final'),h('div',{style:'padding:8px 0'},g(K.final.a,K.final.as==null?'':K.final.as,K.final.ar,K.final.as>K.final.bs),g(K.final.b,K.final.bs==null?'':K.final.bs,K.final.br,K.final.bs>K.final.as)),K.final.as==null?h('p',{class:'note'},'Scheduled. No score yet.'):h('p',{class:'note'},normT(K.final.bs>K.final.as?K.final.b:K.final.a)+' are the 2026 NFBA Cup champions.')));
 }
 
 function seasonTabs(cur){
@@ -1000,11 +1000,11 @@ function cupView(){
   if(champ){
     const o=TEAM_OWNER[champ],cw=fin.bs>fin.as?[fin.bs,fin.as]:[fin.as,fin.bs],g=cs(champ);
     const sf=K.semis.find(m=>normT(m.a)===champ||normT(m.b)===champ),sOpp=sf&&(normT(sf.a)===champ?sf.b:sf.a),sScore=sf&&(normT(sf.a)===champ?[sf.as,sf.bs]:[sf.bs,sf.as]);
-    frag.append(h('section',{class:'blk'},h('h2',null,'2027 NFBA Cup'),
+    frag.append(h('section',{class:'blk'},h('h2',null,'2026 NFBA Cup'),
       h('div',{class:'cup-hero'},logoImg(champ,'cup-logo'),
         h('div',{class:'cup-ht'},h('small',null,'Cup champion'),h('b',null,champ),h('span',null,o+(wins(o)>1?' · '+ordn(wins(o))+' Cup title':'')),
           h('p',null,`${champ} went ${g.rec.replace('-','–')} in group play, beat ${normT(sOpp)} ${fmtI(sScore[0])}–${fmtI(sScore[1])} in the semifinal, and took the final over ${runner} ${fmtI(cw[0])}–${fmtI(cw[1])}.`)))));
-  }else frag.append(h('section',{class:'blk'},h('h2',null,'2027 NFBA Cup')));
+  }else frag.append(h('section',{class:'blk'},h('h2',null,'2026 NFBA Cup')));
   /* bracket */
   if(K){
     const side=(t,s,rk,win)=>h('div',{class:'cb-t'+(win?' win':'')},h('span',{class:'cb-s'},'#'+rk),tlabel(t,TEAM_OWNER),h('b',null,s==null?'':fmtI(s)));
@@ -1045,9 +1045,9 @@ function cupView(){
     stat('Best point differential',normT(best.team),'+'+best.pd,'Across three group games'),
     stat('Worst point differential',normT(worst.team),(worst.pd<0?'−':'')+Math.abs(worst.pd),`Finished ${worst.rec.replace('-','–')} in group play`))));
   /* history */
-  const own={};CUP_CHAMPS.forEach(([y,o])=>(own[o]=own[o]||[]).push(y));
-  frag.append(h('section',{class:'blk'},h('h2',null,'Cup champions'),h('p',{class:'sub'},'The in-season tournament has gone by a few names and formats since it began in 2024.'),
-    h('div',{class:'grid2'},h('div',{class:'card'},h('h3',null,'By year'),CUP_CHAMPS.slice().reverse().map(([y,o])=>h('div',{class:'stat',style:'padding:7px 0'},h('span',{style:'text-align:left;color:var(--muted)'},String(y)),h('b',{style:'flex:1;text-align:right'},tlabel(normT(OWNER_TEAM[o]),TEAM_OWNER))))),
+  const own={};CUP_CHAMPS.forEach(([y,o])=>(own[o]=own[o]||[]).push(y-1));
+  frag.append(h('section',{class:'blk'},h('h2',null,'Cup champions'),h('p',{class:'sub'},'The in-season tournament has gone by a few names and formats since it began in 2023.'),
+    h('div',{class:'grid2'},h('div',{class:'card'},h('h3',null,'By year'),CUP_CHAMPS.slice().reverse().map(([y,o])=>h('div',{class:'stat',style:'padding:7px 0'},h('span',{style:'text-align:left;color:var(--muted)'},String(y-1)),h('b',{style:'flex:1;text-align:right'},tlabel(normT(OWNER_TEAM[o]),TEAM_OWNER))))),
       h('div',{class:'card'},h('h3',null,'Most Cups'),Object.entries(own).sort((a,b)=>b[1].length-a[1].length).map(([o,ys])=>h('div',{class:'stat',style:'padding:7px 0'},h('span',{style:'text-align:left'},o),h('b',{style:'font:700 16px var(--ui)'},ys.length+(ys.length>1?' titles':' title')+' · '+ys.join(', '))))))));
   return frag;
 }
@@ -1452,7 +1452,7 @@ function seasonView(param){
   frag.append(h('section',{class:'blk'},h('h2',null,'Trend against last season'),h('p',{class:'sub'},`Win percentage in ${LAST} (open ring) and ${LIVE} so far (filled dot). Blue means up, orange means down.`),
     h('div',{class:'card'},trendChart(rows),h('p',{class:'note'},`${played} games is still a small sample, so these positions can move quickly.`))));
   // cup bracket
-  frag.append(h('section',{class:'blk'},h('h2',null,'2027 NFBA Cup'),h('p',{class:'sub'},'Knockout bracket. The top four teams from group play advanced.'),cupKO(),
+  frag.append(h('section',{class:'blk'},h('h2',null,'2026 NFBA Cup'),h('p',{class:'sub'},'Knockout bracket. The top four teams from group play advanced.'),cupKO(),
     h('a',{class:'backlink',href:'#season-cup',style:'margin:0'},'Group play and point differential →')));
   frag.append(gotwSection(CUR.gotw27,'Game of the Week',TEAM_OWNER));
   frag.append(h('p',{class:'note'},'All ten 2027 teams are matched to their owners: team names appear next to owner names in the standings, Cup, Play-In and Game of the Week sections.'));
@@ -1591,7 +1591,7 @@ function ownersView(param){
 }
 /* ---------- owner helpers: streaks, cups, trophy case ---------- */
 const CUP_CHAMPS=[[2024,'Joey Garrison'],[2025,'Austin Crossanoff'],[2026,'Trae Mathews'],[2027,'Austin Crossanoff']];
-const CUPWINS=(()=>{const m={};CUP_CHAMPS.forEach(([y,o])=>(m[o]=m[o]||[]).push(String(y)));return m})();
+const CUPWINS=(()=>{const m={};CUP_CHAMPS.forEach(([y,o])=>(m[o]=m[o]||[]).push(String(y-1)));return m})();
 function ownerStreaks(name){
   const rows=S.filter(r=>r.o===name&&r.s!=='live').sort((a,b)=>a.y-b.y);
   const PO=new Set(['champ','playoffs','pit_in']);
@@ -1664,11 +1664,11 @@ function ledgerView(){
   const dd=CUR.dd,i26=CUR.ist26,i24=CUR.ist24;
   const ddK=dd.ko.indexOf(Math.max(...dd.ko.map(v=>v||0))),iK=i26.ko.indexOf(Math.max(...i26.ko.map(v=>v||0)));
   c.append(h('div',{class:'grid3'},
-    h('div',{class:'card'},h('h3',null,'IST 2026'),h('p',{class:'note',style:'margin:4px 0 8px'},'Group-play total. Blue teams reached the knockout; gold marks the champion.'),barList(i26.teams,i26.group,hiTop(i26.group),iK)),
+    h('div',{class:'card'},h('h3',null,'IST 2025'),h('p',{class:'note',style:'margin:4px 0 8px'},'Group-play total. Blue teams reached the knockout; gold marks the champion.'),barList(i26.teams,i26.group,hiTop(i26.group),iK)),
     h('div',{class:'card'},h('h3',null,'DD Cup 2024–25'),h('p',{class:'note',style:'margin:4px 0 8px'},'Group-play total. Blue teams reached the knockout; gold marks the champion.'),barList(dd.teams,dd.group,hiTop(dd.group),ddK)),
-    h('div',{class:'card'},h('h3',null,'NFBA Cup 2027'),h('p',{class:'note',style:'margin:4px 0 8px'},'Points for after three group games. The Cup is still in progress.'),barList(CUR.cup27.map(c=>c.team),CUR.cup27.map(c=>c.pf),new Set([0]))),
-    h('div',{class:'card'},h('h3',null,'IST 2024'),h('p',{class:'note',style:'margin:4px 0 8px'},'Total points across ten matchdays. The workbook has no knockout round for this event.'),barList(i24.teams,i24.total))));
-  c.append(h('p',{class:'note'},'DD Cup 2024–25 knockout totals: '+dd.teams.map((t,i)=>dd.ko[i]?`${t} ${dd.ko[i]}`:null).filter(Boolean).join(', ')+'. IST 2026 knockout totals: '+i26.teams.map((t,i)=>i26.ko[i]?`${t} ${i26.ko[i]}`:null).filter(Boolean).join(', ')+'.'));
+    h('div',{class:'card'},h('h3',null,'NFBA Cup 2026'),h('p',{class:'note',style:'margin:4px 0 8px'},'Points for after three group games. The Cup is still in progress.'),barList(CUR.cup27.map(c=>c.team),CUR.cup27.map(c=>c.pf),new Set([0]))),
+    h('div',{class:'card'},h('h3',null,'IST 2023'),h('p',{class:'note',style:'margin:4px 0 8px'},'Total points across ten matchdays. The workbook has no knockout round for this event.'),barList(i24.teams,i24.total))));
+  c.append(h('p',{class:'note'},'DD Cup 2024–25 knockout totals: '+dd.teams.map((t,i)=>dd.ko[i]?`${t} ${dd.ko[i]}`:null).filter(Boolean).join(', ')+'. IST 2025 knockout totals: '+i26.teams.map((t,i)=>i26.ko[i]?`${t} ${i26.ko[i]}`:null).filter(Boolean).join(', ')+'.'));
   frag.append(c);
   setTimeout(drawDraft,0);
   return frag;
@@ -2427,7 +2427,7 @@ function buildChrome(key){
     buildTicker();
     const L=lastWeek(),cup=CUR.cup27_ko&&CUR.cup27_ko.final;
     $('#mline').append(h('span',{class:'pill live'},'Season 15 · Week '+L.wk+' complete'),
-      cup&&cup.bs>cup.as?h('a',{class:'pill gold',href:'#news-cup27','aria-label':'Read the story: Sharks win the 2027 NFBA Cup'},'2027 NFBA Cup champion: '+normT(cup.b)):null,
+      cup&&cup.bs>cup.as?h('a',{class:'pill gold',href:'#news-cup27','aria-label':'Read the story: Sharks win the 2026 NFBA Cup'},'2026 NFBA Cup champion: '+normT(cup.b)):null,
       h('span',{class:'pill'},'Power Rankings updated'));
   }
   const cur=k=>k===key?'page':null;
