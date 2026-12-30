@@ -1337,6 +1337,8 @@ function foldify(key,param){
   if(key==='power')by(['rank by week','every week'],['Every team’s rank, week by week','Rank and Power Score for each week']);
   if(key==='records')secs.forEach(s=>{if(nm(s)&&nm(s)!=='record book')foldSec(s,nm(s)==='titles and seasons')});
   if(key==='owners')by(['head to head','players']);
+  if(key==='players'&&!param)by(['leaders']);
+  if(key==='rivalries'&&!param)by(['rivalry leaders']);
   if(key==='cup'&&(param||'2026')==='2026')by(['every group game','cup storylines']);
   if(key==='season'&&param==='awards'){
     const a=secs.find(s=>nm(s)==='awards race'),b=secs.find(s=>nm(s)==='player awards');
@@ -2089,6 +2091,7 @@ function plRank(title,note,items){
   return h('div',{class:'card'},h('h3',null,title),note?h('p',{class:'note',style:'margin:0 0 8px'},note):null,
     h('ol',{class:'plrank'},items.map(x=>h('li',null,h('span',{class:'lh'},x.a),h('b',null,x.v)))));
 }
+let plAll=false;
 function playersList(){
   const A=h('a'),pa=p=>h('a',{href:'#players-'+p.slug},p.name);
   const top=PLAYERS.slice().sort((a,b)=>b.rost-a.rost||b.dr+b.ke-a.dr-a.ke||cmp(a.name,b.name)).slice(0,10);
@@ -2125,9 +2128,12 @@ function playersList(){
   ];
   function draw(){
     const q=inp.value.trim().toLowerCase(),o=sel.value;
-    const rows=PLAYERS.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!o||p.owners.includes(o)));
-    count.textContent=rows.length===PLAYERS.length?`${rows.length} players`:`${rows.length} of ${PLAYERS.length} players`;
-    box.replaceChildren(rows.length?table(cols,rows,{sort:'rost',dir:-1,onRow:r=>{location.hash='#players-'+r.slug}}):h('p',{class:'note'},'No players match. Try a shorter name or another owner.'));
+    let rows=PLAYERS.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!o||p.owners.includes(o)));
+    const filtered=!!(q||o),cut=!filtered&&!plAll&&rows.length>25;
+    if(cut)rows=rows.slice().sort((a,b)=>b.rost-a.rost||b.dr+b.ke-a.dr-a.ke||cmp(a.name,b.name)).slice(0,25);
+    count.textContent=cut?`Top 25 by seasons on a roster, of ${PLAYERS.length} players`:filtered?`${rows.length} of ${PLAYERS.length} players`:`${rows.length} players`;
+    box.replaceChildren(rows.length?table(cols,rows,{sort:'rost',dir:-1,onRow:r=>{location.hash='#players-'+r.slug}}):h('p',{class:'note'},'No players match. Try a shorter name or another owner.'),
+      cut?h('button',{class:'chip',type:'button',style:'margin-top:12px',onclick:()=>{plAll=true;draw()}},'Show all '+PLAYERS.length+' players'):(plAll&&!filtered?h('button',{class:'chip',type:'button',style:'margin-top:12px',onclick:()=>{plAll=false;draw()}},'Show top 25 only'):null));
   }
   inp.addEventListener('input',draw);sel.addEventListener('change',draw);
   frag.append(h('section',{class:'blk'},h('h2',null,'All players'),h('div',{class:'plbar'},inp,sel),count,box,
