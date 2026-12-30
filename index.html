@@ -381,6 +381,7 @@ nav.stabs,#tabbar{margin-top:0}.stabs a,#tabbar a{border-bottom:0}
 .tk.ch .cph{display:inline-flex;align-items:center;justify-content:center;background:#16213a;color:#9FB0D0;font:800 16px var(--display)}
 .tk.ch .ct{display:flex;flex-direction:column;gap:2px;white-space:nowrap}.tk.ch .ct b{font:700 14px/1.1 var(--ui);color:#fff}.tk.ch .ct small{color:var(--muted);font:700 11px var(--ui);letter-spacing:.05em}
 .tk.ch.live .cy{color:#9FB0D0}
+.hm td.sosc,.hm th.sosc{border-left:2px solid var(--rule);border-right:2px solid var(--rule);background:rgba(255,255,255,.035);font-size:14px;white-space:nowrap}.hm td.sosc b{font:800 19px var(--display)}
 </style>
 </head>
 <body>
@@ -1326,7 +1327,7 @@ function playoffView(){
   const opps={};ord.forEach(t=>opps[t]=[]);
   P.sched.forEach(([wk,a,b])=>{opps[a][wk-11]=b;opps[b][wk-11]=a});
   const wp=t=>W(t)/(W(t)+L(t));
-  const rows=ord.map(t=>{const os=opps[t].filter(Boolean);return{t,seed:seed[t],w:W(t),l:L(t),pct:P.pct[t],d4:W(t)-w4,d8:W(t)-w8,sos:os.reduce((s,o)=>s+wp(o),0)/os.length,next:opps[t][0],max:W(t)+left}});
+  const rows=ord.map(t=>{const os=opps[t].filter(Boolean);return{t,seed:seed[t],w:W(t),l:L(t),pct:P.pct[t],d4:W(t)-w4,d8:W(t)-w8,sos:(()=>{const v=os.map(o=>psOf(o)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null})(),next:opps[t][0],max:W(t)+left}});
   const grp=s=>s<=4?'Direct playoff spot':s<=8?'Play-In':'Out for now';
   const frag=h('div');
   frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('playoffs'),h('p',{class:'note',style:'margin:0 0 12px'},'Full ESPN standings are on the ',h('a',{href:'#season'},'Season 15 page'),'. Draft lottery odds are in ',h('a',{href:'#picks-lottery'},'Draft Picks'),'.'));
@@ -1347,19 +1348,21 @@ function playoffView(){
       {k:'pct',h:'Playoff %',v:r=>r.pct,first:-1,r:true,f:r=>h('span',{class:'pwb'},h('i',{style:`width:${r.pct}%`}),h('b',null,r.pct+'%'))},
       {k:'d4',h:'vs 4th seed',v:r=>r.d4,first:-1,r:true,f:r=>r.d4===0?'Even':(r.d4>0?'+':'−')+Math.abs(r.d4)+(r.d4>0?' ahead':' back')},
       {k:'d8',h:'vs 8th seed',v:r=>r.d8,first:-1,r:true,f:r=>r.d8===0?'Even':(r.d8>0?'+':'−')+Math.abs(r.d8)+(r.d8>0?' ahead':' back')},
-      {k:'sos',h:'Rest of schedule',v:r=>r.sos,first:-1,r:true,f:r=>h('span',{'data-tip':'Average ESPN win percentage of the opponents each team still has to face'},(r.sos*100).toFixed(1)+'%')},
+      {k:'sos',h:'Avg opp. Power',v:r=>r.sos==null?-1:r.sos,first:-1,r:true,f:r=>r.sos==null?'—':h('span',{'data-tip':'Average Power Score of the opponents each team still has to face. Higher is a tougher road.'},r.sos.toFixed(1))},
       {k:'next',h:'Week 11 opponent',v:r=>r.next,f:r=>r.next?tlabel(r.next,TEAM_OWNER):'—'}
     ],rows,{sort:'seed'}),
-    h('p',{class:'note'},`Playoff % is ESPN’s own projection as of ${P.asof} and changes as the week plays out. The vs 4th seed and vs 8th seed columns count ESPN wins, bonus wins included, so they show how far each team is from the direct spots and from the Play-In line. Rest of schedule is the average ESPN win percentage of remaining opponents, and a higher number is a tougher road.`)));
+    h('p',{class:'note'},`Playoff % is ESPN’s own projection as of ${P.asof} and changes as the week plays out. The vs 4th seed and vs 8th seed columns count ESPN wins, bonus wins included, so they show how far each team is from the direct spots and from the Play-In line. Avg opp. Power is the average Power Score of the opponents each team still faces, and a higher number is a tougher road.`)));
   /* remaining schedule */
   const wkn=[...Array(5)].map((_,i)=>11+i);
   const gapOf=(t,o)=>{const a=psOf(t),b=psOf(o);return a==null||b==null?null:a-b};
   const heat=(t,o)=>{const g=gapOf(t,o);if(g==null||Math.abs(g)<3)return '';const k=Math.round(Math.min(Math.abs(g)/30,1)*68);return `background:color-mix(in srgb,${g>0?'#22b06a':'var(--rim)'} ${Math.max(k,8)}%,transparent)`};
-  const netOf=t=>{const gs=opps[t].map(o=>gapOf(t,o)).filter(g=>g!=null);return gs.length?gs.reduce((a,b)=>a+b,0):null};
-  const netCell=t=>{const n=netOf(t);if(n==null)return h('td',{class:'r'},'—');const k=Math.round(Math.min(Math.abs(n)/90,1)*68);
-    return h('td',{class:'r',style:(Math.abs(n)<6?'':`background:color-mix(in srgb,${n>0?'#22b06a':'var(--rim)'} ${Math.max(k,8)}%,transparent);`)+'font-size:14px;white-space:nowrap','data-tip':`Sum of the five Power Score gaps\n${n>0?'Favorable':n<0?'Unfavorable':'Even'} remaining schedule`},h('b',null,(n>=0?'+':'−')+Math.abs(n).toFixed(1)),h('small',{style:'display:block;font-size:11px;opacity:.75'},Math.abs(n)<6?'Even':n>0?'Favorable':'Unfavorable'))};
-  frag.append(h('section',{class:'blk'},h('h2',null,'Remaining schedule'),h('p',{class:'sub'},'Every opponent left on the schedule, shaded by Power Score. Green is a favorable matchup, red is an unfavorable one, and no color is a toss-up. The darker the shade, the bigger the gap. Rest of season adds up all five gaps, so green means an easier road ahead and red a tougher one.'),
-    h('div',{class:'tbl-wrap'},h('table',{class:'hm'},h('thead',null,h('tr',null,h('th',{scope:'col'},'Team'),h('th',{class:'r',scope:'col'},'Rest of season'),wkn.map(w=>h('th',{class:'r',scope:'col'},'Wk '+w)))),
+  const avgOpp=t=>{const v=opps[t].map(o=>psOf(o)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const aoSorted=ord.map(t=>[t,avgOpp(t)]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  const netCell=t=>{const n=avgOpp(t);if(n==null)return h('td',{class:'r sosc'},'—');const r=aoSorted.indexOf(t)+1,d=n-50;
+    const col=Math.abs(d)<2?'var(--ink)':d<0?'#4fd18b':'#ff7a82';
+    return h('td',{class:'r sosc','data-tip':`Average Power Score of the five opponents left\nLeague average is 50. Lower is an easier road.`},h('b',{style:'color:'+col},n.toFixed(1)),h('small',{style:'display:block;font-size:11px;color:var(--muted)'},ordn(r)+' easiest'))};
+  frag.append(h('section',{class:'blk'},h('h2',null,'Remaining schedule'),h('p',{class:'sub'},'Every opponent left on the schedule, shaded by Power Score. Green is a favorable matchup, red is an unfavorable one, and no color is a toss-up. The darker the shade, the bigger the gap. The Avg opponent column is the average Power Score of the five opponents left, so a lower number is an easier road.'),
+    h('div',{class:'tbl-wrap'},h('table',{class:'hm'},h('thead',null,h('tr',null,h('th',{scope:'col'},'Team'),h('th',{class:'r sosc',scope:'col'},'Avg opponent'),wkn.map(w=>h('th',{class:'r',scope:'col'},'Wk '+w)))),
       h('tbody',null,ord.map(t=>h('tr',null,h('td',null,tlabel(t,TEAM_OWNER)),netCell(t),opps[t].map(o=>{const g=gapOf(t,o);return h('td',{class:'r',style:heat(t,o)+';font-size:14px','data-tip':g==null?null:`${t} ${psOf(t).toFixed(1)} vs ${o} ${psOf(o).toFixed(1)}\n${g>=0?'+':'−'}${Math.abs(g).toFixed(1)} Power Score`},o,g==null?null:h('small',{style:'display:block;font-size:11px;opacity:.75'},(g>=0?'+':'−')+Math.abs(g).toFixed(1)))})))))),
     h('p',{class:'note'},`Shading compares each team’s Week ${PW.wk} Power Score with its opponent’s. The small number is the gap, positive when the team is the stronger side. Gaps under 3 points get no color.`)));
   /* bubble showdowns */
