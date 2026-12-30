@@ -631,7 +631,7 @@ function barList(teams,vals,hiSet,winIdx){
 /* ---------- views ---------- */
 const view=$('#view');
 const SECTIONS=[
- ['season','Season 15','Standings and storylines for the season in progress.','#c9871a','feat'],
+ ['season','Season 15','Standings, the Cup, playoff picture, awards and uniform records for the season in progress.','#c9871a','feat'],
  ['power','Power Rankings','Weekly Power Score, through Week 10.','#1a7678'],
  ['franchises','Charters','The franchises, their logos, names and retired jerseys.','#1a7678'],
  ['owners','Owners','Profiles and full records for every owner.','#1d4f91'],
@@ -639,7 +639,6 @@ const SECTIONS=[
  ['records','Records','Titles, streaks and scoring records across 15 seasons.','#c43e3a'],
  ['ratings','Ratings','Era-adjusted rankings of every team and player since 2013.','#1a7678'],
  ['players','Players','Every player and every owner who had him.','#c9871a'],
- ['uniforms','Uniforms','Every jersey set and the record in each.','#c43e3a'],
  ['rivalries','Rivalries','Head-to-head records for every pairing.','#c43e3a'],
  ['compare','Compare','Put any two owners side by side.','#1d4f91'],
  ['news','News','Dispatches from the league reporter.','#5b8bd6'],
@@ -984,7 +983,7 @@ function cupKO(){
 }
 
 function seasonTabs(cur){
-  return h('div',{class:'chips',style:'margin:0 0 14px',role:'tablist'},[['','Overview'],['cup','NFBA Cup'],['roto','Roto scoreboard'],['luck','Luck'],['playoffs','Playoff picture'],['proj','Projections'],['lottery','Draft lottery'],['recap','Weekly recap'],['awards','Awards race']].map(([p,l])=>h('a',{class:'chip'+(cur===p?' on':''),href:'#season'+(p?'-'+p:''),role:'tab','aria-selected':String(cur===p),style:'text-decoration:none'},l)));
+  return h('div',{class:'chips',style:'margin:0 0 14px',role:'tablist'},[['','Overview'],['cup','NFBA Cup'],['roto','Roto scoreboard'],['luck','Luck'],['playoffs','Playoff picture'],['proj','Projections'],['lottery','Draft lottery'],['recap','Weekly recap'],['awards','Awards race'],['uniforms','Uniforms']].map(([p,l])=>h('a',{class:'chip'+(cur===p?' on':''),href:'#season'+(p?'-'+p:''),role:'tab','aria-selected':String(cur===p),style:'text-decoration:none'},l)));
 }
 function cupGames(){
   const {gs,tm}=s15(),cup=CUR.cup27,K=CUR.cup27_ko;
@@ -1407,6 +1406,7 @@ const ordn=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'r
 /* season 15 (live) */
 function seasonView(param){
   if(param==='cup')return cupView();
+  if(param==='uniforms')return uniformsView();
   if(param==='roto')return rotoView();
   if(param==='luck')return luckView();
   if(param==='playoffs')return playoffView();
@@ -1422,7 +1422,7 @@ function seasonView(param){
   const best=Math.max(...rows.map(r=>r.w)),leaders=rows.filter(r=>r.w===best);
   const dc=S.find(r=>r.y===LAST&&r.s==='champ'),dcNow=rows.find(r=>r.o===dc.o);
   const last=n=>n.split(' ').slice(-1)[0];
-  frag.append(h('a',{class:'backlink',href:'#power',style:'margin:0 0 10px'},`Power rankings through Week ${PW.wk} →`),h('a',{class:'backlink',href:'#uniforms',style:'margin:0 0 10px 18px'},'Uniform records →'));
+  frag.append(h('a',{class:'backlink',href:'#power',style:'margin:0 0 10px'},`Power rankings through Week ${PW.wk} →`),h('a',{class:'backlink',href:'#season-uniforms',style:'margin:0 0 10px 18px'},'Uniform records →'));
   frag.append(h('div',{class:'callout'},h('b',null,'Season 15 is in progress. '),`Record-book records are through ${played} games. ESPN standings, which include bonus wins and losses, are through ${Math.max(...Object.values(ESPN27).map(e=>e.w+e.l))} games, with ${CUR.pit27_left.weeks} weeks remaining.`));
   const eRows=rows.map(r=>({...r,e:ESPN27[OWNER_TEAM[r.o]]||{w:0,l:0}})),eBest=Math.max(...eRows.map(r=>r.e.w)),eLead=eRows.filter(r=>r.e.w===eBest),eG=eLead[0].e.w+eLead[0].e.l;
   const nm=l=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
@@ -1944,7 +1944,7 @@ function uniformsView(){
   const wl=r=>r?r[0]+'–'+r[1]:'—',gp=r=>r?r[0]+r[1]:0;
   const games=T.reduce((a,t)=>a+tot(t)[0]+tot(t)[1],0)/2;
   const frag=h('div');
-  frag.append(h('a',{class:'backlink',href:'#season'},'← Season 15'));
+  frag.append(h('a',{class:'backlink',href:'#season',style:'margin:0 0 10px'},'← Season 15'),seasonTabs('uniforms'));
   frag.append(h('section',{class:'blk',style:'margin-top:14px'},h('h2',null,'Uniforms · Season 15'),
     h('p',{class:'sub'},'Every team has four jersey sets: Association, Icon, Statement and City. This page tracks the record in each one. Records are record-book wins and losses, and every team’s four sets add up to its record-book total.')));
   /* league by set */
@@ -2320,6 +2320,7 @@ function ownerH2H(name){
 function legacyHash(raw){
   let m;
   if(raw==='ledger')return 'picks';
+  if(raw==='uniforms')return 'season-uniforms';
   if((m=/^history-(\d{4})$/.exec(raw)))return 'seasons-'+m[1];
   if(raw==='history'||raw.startsWith('history-'))return 'records';
   if((m=/^recap(?:-(awards|trades))?$/.exec(raw)))return 'seasons-2026'+(m[1]?'-'+m[1]:'-recap');
@@ -2793,12 +2794,12 @@ function route(){
   $('#homemast').hidden=key!=='front';$('#slim').hidden=key==='front';$('#slimsec').textContent=SEC_TITLE[key]||'';
   document.querySelectorAll('#menupop a').forEach(a=>a.getAttribute('data-k')===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   closeMenu();buildChrome(key);
-  const v={noncharter:()=>nonCharterView(param),front:homeView,news:()=>newsView(param),season:()=>seasonView(param),power:powerView,uniforms:uniformsView,players:()=>playersView(param),rivalries:()=>rivalriesView(param),compare:()=>compareView(param),seasons:()=>seasonsView(param),ratings:()=>ratingsView(param),records:recordsView,owners:()=>ownersView(param),franchises:()=>franchisesView(param),picks:picksView,cup:()=>cupHubView(param)}[key]();
+  const v={noncharter:()=>nonCharterView(param),front:homeView,news:()=>newsView(param),season:()=>seasonView(param),power:powerView,players:()=>playersView(param),rivalries:()=>rivalriesView(param),compare:()=>compareView(param),seasons:()=>seasonsView(param),ratings:()=>ratingsView(param),records:recordsView,owners:()=>ownersView(param),franchises:()=>franchisesView(param),picks:picksView,cup:()=>cupHubView(param)}[key]();
   view.replaceChildren(v);applyCase();
   tip.style.opacity=0;
   if(key==='owners'&&param)setTimeout(()=>{const p=$('#prof');p&&p.scrollIntoView({block:'start'})},0);
   else window.scrollTo(0,0);
-  document.title={noncharter:'Non-Charter Teams · The NFBA Hub',front:'The NFBA Hub',news:'News · The NFBA Hub',season:'Season 15 · The NFBA Hub',power:'Power Rankings · The NFBA Hub',uniforms:'Uniforms · The NFBA Hub',seasons:'Seasons · The NFBA Hub',ratings:'Ratings · The NFBA Hub',records:'Records · The NFBA Hub',owners:'Owners · The NFBA Hub',players:'Players · The NFBA Hub',rivalries:'Rivalries · The NFBA Hub',compare:'Compare · The NFBA Hub',franchises:'Charters · The NFBA Hub',picks:'Draft Picks · The NFBA Hub',cup:'NFBA Cup · The NFBA Hub'}[key];
+  document.title={noncharter:'Non-Charter Teams · The NFBA Hub',front:'The NFBA Hub',news:'News · The NFBA Hub',season:'Season 15 · The NFBA Hub',power:'Power Rankings · The NFBA Hub',seasons:'Seasons · The NFBA Hub',ratings:'Ratings · The NFBA Hub',records:'Records · The NFBA Hub',owners:'Owners · The NFBA Hub',players:'Players · The NFBA Hub',rivalries:'Rivalries · The NFBA Hub',compare:'Compare · The NFBA Hub',franchises:'Charters · The NFBA Hub',picks:'Draft Picks · The NFBA Hub',cup:'NFBA Cup · The NFBA Hub'}[key];
 }
 
 /* ---------- era-adjusted ratings ---------- */
