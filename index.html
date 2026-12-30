@@ -365,6 +365,8 @@ nav.stabs,#tabbar{margin-top:0}.stabs a,#tabbar a{border-bottom:0}
  .slim .menubtn{display:none}
 }
 
+.htiles.mini{margin:0 0 18px;gap:10px}.htiles.mini .htile{min-height:86px;padding:13px 15px}.htiles.mini .htile b{font-size:21px}.htiles.mini .htile span{font-size:14px;line-height:1.3}.htiles.mini .htile::after{width:70px;height:70px;right:-20px;bottom:-20px;border-width:8px}
+@media(max-width:560px){.htiles.mini{gap:8px}.htiles.mini .htile{min-height:84px;padding:11px 12px}.htiles.mini .htile b{font-size:18px}.htiles.mini .htile span{font-size:13px}}
 </style>
 </head>
 <body>
@@ -982,8 +984,28 @@ function cupKO(){
     h('div',{class:'card'},h('h3',null,'Final'),h('div',{style:'padding:8px 0'},g(K.final.a,K.final.as==null?'':K.final.as,K.final.ar,K.final.as>K.final.bs),g(K.final.b,K.final.bs==null?'':K.final.bs,K.final.br,K.final.bs>K.final.as)),K.final.as==null?h('p',{class:'note'},'Scheduled. No score yet.'):h('p',{class:'note'},normT(K.final.bs>K.final.as?K.final.b:K.final.a)+' are the 2026 NFBA Cup champions.')));
 }
 
+const SGROUPS=[
+ {k:'cup',t:'NFBA Cup',ac:'#c9871a',subs:[['cup','NFBA Cup']]},
+ {k:'playoffs',t:'Playoffs',ac:'#1d4f91',subs:[['playoffs','Playoff picture'],['lottery','Draft lottery']]},
+ {k:'analytics',t:'Analytics',ac:'#1a7678',subs:[['luck','Luck'],['roto','Roto scoreboard'],['proj','Projections']]},
+ {k:'recap',t:'Weekly recap',ac:'#c43e3a',subs:[['recap','Weekly recap']]},
+ {k:'awards',t:'Awards race',ac:'#6a4ba8',subs:[['awards','Awards race']]},
+ {k:'uniforms',t:'Uniforms',ac:'#c43e3a',subs:[['uniforms','Uniforms']]}];
+function sgLive(g){
+  if(g.k==='cup'){const K=CUR.cup27_ko,f=K&&K.final;if(f&&f.as!=null&&f.bs!=null)return normT(f.bs>f.as?f.b:f.a)+' won the 2026 Cup';return 'Bracket, group play and champions'}
+  if(g.k==='playoffs')return 'Seeding, Play-In, what-if machine and draft lottery';
+  if(g.k==='analytics')return 'Luck, roto scoreboard and projections';
+  if(g.k==='recap')return 'Week '+PW.wk+' results and game of the week';
+  if(g.k==='awards')return 'Team and player awards, updated weekly';
+  return 'Record in every jersey set';
+}
 function seasonTabs(cur){
-  return h('div',{class:'chips',style:'margin:0 0 14px',role:'tablist'},[['','Overview'],['cup','NFBA Cup'],['roto','Roto scoreboard'],['luck','Luck'],['playoffs','Playoff picture'],['proj','Projections'],['lottery','Draft lottery'],['recap','Weekly recap'],['awards','Awards race'],['uniforms','Uniforms']].map(([p,l])=>h('a',{class:'chip'+(cur===p?' on':''),href:'#season'+(p?'-'+p:''),role:'tab','aria-selected':String(cur===p),style:'text-decoration:none'},l)));
+  if(cur==='')return h('div',{class:'htiles mini'},SGROUPS.map(g=>h('a',{class:'htile',href:'#season-'+g.subs[0][0],style:'--ac:'+g.ac},h('b',null,g.t),h('span',null,sgLive(g)))));
+  const grp=SGROUPS.find(g=>g.subs.some(s=>s[0]===cur));
+  const chip=(href,label,on)=>h('a',{class:'chip'+(on?' on':''),href,'aria-current':on?'page':null,style:'text-decoration:none'},label);
+  const wrap=h('div',{style:'margin:0 0 14px'},h('div',{class:'chips',style:'margin:0'},SGROUPS.map(g=>chip('#season-'+g.subs[0][0],g.t,g===grp))));
+  if(grp&&grp.subs.length>1)wrap.append(h('div',{class:'chips',style:'margin:8px 0 0'},grp.subs.map(([p,l])=>chip('#season-'+p,l,p===cur))));
+  return wrap;
 }
 function cupGames(){
   const {gs,tm}=s15(),cup=CUR.cup27,K=CUR.cup27_ko;
@@ -1422,7 +1444,7 @@ function seasonView(param){
   const best=Math.max(...rows.map(r=>r.w)),leaders=rows.filter(r=>r.w===best);
   const dc=S.find(r=>r.y===LAST&&r.s==='champ'),dcNow=rows.find(r=>r.o===dc.o);
   const last=n=>n.split(' ').slice(-1)[0];
-  frag.append(h('a',{class:'backlink',href:'#power',style:'margin:0 0 10px'},`Power rankings through Week ${PW.wk} →`),h('a',{class:'backlink',href:'#season-uniforms',style:'margin:0 0 10px 18px'},'Uniform records →'));
+  frag.append(h('a',{class:'backlink',href:'#power',style:'margin:0 0 10px'},`Power rankings through Week ${PW.wk} →`));
   frag.append(h('div',{class:'callout'},h('b',null,'Season 15 is in progress. '),`Record-book records are through ${played} games. ESPN standings, which include bonus wins and losses, are through ${Math.max(...Object.values(ESPN27).map(e=>e.w+e.l))} games, with ${CUR.pit27_left.weeks} weeks remaining.`));
   const eRows=rows.map(r=>({...r,e:ESPN27[OWNER_TEAM[r.o]]||{w:0,l:0}})),eBest=Math.max(...eRows.map(r=>r.e.w)),eLead=eRows.filter(r=>r.e.w===eBest),eG=eLead[0].e.w+eLead[0].e.l;
   const nm=l=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
