@@ -481,12 +481,12 @@ const DISPATCHES=[
    'Two of those seasons were unbeaten. Kindre Scott went 19–0 in 2014, and Joey Garrison won the title. Kirk Slay went 16–0 in 2025, and Trae Mathews won it, with Slay finishing as runner-up. Slay’s 15–1 in 2024 also ended in second place, behind Garrison.',
    'Slay has a title of his own from 2022, when he went 12–8 in the regular season.'],
   src:'Charters, Revamped Era Standings'},
- {id:'ist',tag:'Season 14 recap',head:'Diablo won the IST 2025 Cup',
+ {id:'ist',tag:'Season 14 recap',head:'Diablo won the 2025 NFBA Cup',
   deck:'Diablo scored 839 in the knockout round, ahead of the River Otters (702) and the Sharks (638).',
   body:[
    'The three finalists were the three highest group-play scorers: Diablo with 1,392, the River Otters with 1,332 and the Sharks with 1,316. The Assassins missed the cut by five points at 1,311.',
    'Peacox finished last in group play at 930.'],
-  src:'IST 2025'},
+  src:'2025 NFBA Cup'},
  {id:'gotw',tag:'Season 14 recap',head:'Diablo led the 2026 Game of the Week board at 3–1',
   deck:'Over 14 featured matchups, the Assassins, Sharks and River Otters each finished 2–1.',
   body:[
@@ -756,7 +756,7 @@ function recapMain(){
   // IST
   const d=CUR.ist26,top3=new Set(d.group.map((g,i)=>[g,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]));
   const koWin=d.ko.indexOf(Math.max(...d.ko.map(v=>v||0)));
-  frag.append(h('section',{class:'blk'},h('h2',null,'In-Season Tournament 2026'),h('p',{class:'sub'},'Seven group-play matchdays decide the field. The top three on cumulative points reach the knockout round.'),
+  frag.append(h('section',{class:'blk'},h('h2',null,'NFBA Cup 2025'),h('p',{class:'sub'},'Seven group-play matchdays decide the field. The top three on cumulative points reach the knockout round.'),
     h('div',{class:'grid2'},h('div',{class:'card'},h('h3',null,'Cumulative group-play points'),istLines(d),h('p',{class:'note'},'Colored lines are the three teams that reached the knockout. Gray lines are the other seven. Hover for every team’s total.')),
       h('div',{class:'card'},h('h3',null,'Group total'),barList(d.teams,d.group,top3),h('h3',{style:'margin-top:16px'},'Knockout round'),barList(d.teams,d.ko.map(v=>v?v:null),null,koWin),h('p',{class:'note'},'Gold: highest knockout total.')))));
   frag.append(pitSection(CUR.pit26,'Play-In race, Week 15','The commissioner’s snapshot with one week left in Season 14. GB is games back of the leader.',TEAM_OWNER26));
@@ -794,7 +794,7 @@ function getBundleRaw(yr){
   if(yr===LAST){
     const own=TEAM_OWNER26,ownTeam=Object.fromEntries(Object.entries(own).filter(([t])=>t!=='Reaper').map(([t,o])=>[o,t]));
     const st={};CUR.pr.forEach(r=>st[r.team]=(10-r.rank)/9*10);
-    return{yr,label:'Season 14',mvp:CUR.mvp26,trades:CUR.trades26,own,ownTeam,cup:CUR.ist26,cupName:'In-Season Tournament',strength:st,strengthLabel:'Power rank',strengthNote:'the composite ESPN and Hashtag rank from the Season 14 recap, 10 for first down to 0 for tenth.',ffFallback:{},back:'#recap',backText:'← Season 14'};
+    return{yr,label:'Season 14',mvp:CUR.mvp26,trades:CUR.trades26,own,ownTeam,cup:CUR.ist26,cupName:'NFBA Cup',strength:st,strengthLabel:'Power rank',strengthNote:'the composite ESPN and Hashtag rank from the Season 14 recap, 10 for first down to 0 for tenth.',ffFallback:{},back:'#recap',backText:'← Season 14'};
   }
   const s=yr===2024?CUR.s12:yr===2023?CUR.s11:yr===2022?CUR.s10:yr===2021?CUR.s9:yr===2020?CUR.s8:yr===2019?CUR.s7:yr===2018?CUR.s6:yr===2017?CUR.s5:yr===2016?CUR.s4:yr===2015?CUR.s3:yr===2014?CUR.s2:yr===2013?CUR.s1:CUR.s13,own=s.teamOwner,ownTeam=Object.fromEntries(Object.entries(own).map(([t,o])=>[o,t]));
   const pfr=Object.entries(s.pf).sort((a,b)=>b[1]-a[1]),st={};pfr.forEach(([t],i)=>st[t]=(pfr.length-1-i)/(pfr.length-1)*10);
@@ -808,8 +808,8 @@ function getBundleRaw(yr){
   if(yr===2019)return{...base,cup:null,cupName:'',noCup:true,ffFallback:{'Jackson Shelnutt':1,'Jeremiah Marsh':2,'Trae Mathews':3,'Joey Garrison':4,'Austin Crossanoff':5,'Koby Garick':6,'David Martin':7,'Felix Knowcha':8}};
   if(yr===2020)return{...base,cup:null,cupName:'',noCup:true,ffFallback:{'Austin Crossanoff':1,'Trae Mathews':1,'Nathaniel Stewart':3,'Koby Garick':4,'Jackson Shelnutt':5,'Nick Shields':6,'Jeremiah Marsh':7,'Joey Garrison':8}};
   if(yr===2023||yr===2022||yr===2021)return{...base,cup:null,cupName:'',noCup:true,ffFallback:{}};
-  if(yr===2024)return{...base,cup:{teams:Object.keys(own),ko:Object.keys(own).map(t=>t===s.cupWin?1:null)},cupName:'In-Season Tournament',cupOnly:true,ffFallback:{}};
-  return{...base,cup:CUR.dd,cupName:'DD Cup'};
+  if(yr===2024)return{...base,cup:{teams:Object.keys(own),ko:Object.keys(own).map(t=>t===s.cupWin?1:null)},cupName:'NFBA Cup',cupOnly:true,ffFallback:{}};
+  return{...base,cup:CUR.dd,cupName:'NFBA Cup'};
 }
 
 const OT26=()=>Object.fromEntries(Object.entries(TEAM_OWNER26).filter(([t])=>t!=='Reaper').map(([t,o])=>[o,t]));
@@ -867,14 +867,14 @@ function awardsView(B){
       {k:'tot',h:'Score',v:r=>r.tot,first:-1,r:true,f:r=>h('b',null,r.tot.toFixed(1))},
       {k:'fin',h:'Final finish (40)',v:r=>r.fin,first:-1,r:true,f:r=>r.fin},
       {k:'reg',h:'Regular season (30)',v:r=>r.reg,first:-1,r:true,f:r=>r.reg.toFixed(1)},
-      ...(B.noCup?[]:[{k:'cup',h:B.cupName==='DD Cup'?'DD Cup (15)':'Cup (15)',v:r=>r.cup,first:-1,r:true,f:r=>r.cup}]),
+      ...(B.noCup?[]:[{k:'cup',h:'Cup (15)',v:r=>r.cup,first:-1,r:true,f:r=>r.cup}]),
       {k:'pw',h:B.strengthLabel+' (10)',v:r=>r.pw,first:-1,r:true,f:r=>r.pw.toFixed(1)},
       {k:'tr',h:'Trades (±5)',v:r=>r.tr,first:-1,r:true,f:r=>(r.tr>0?'+':'')+r.tr.toFixed(1)}
     ],rows,{sort:'tot',dir:-1})));
   frag.append(h('section',{class:'blk'},h('div',{class:'card'},h('h3',null,'How the score works'),h('ol',{class:'plain'},
     h('li',null,'Final finish, up to 40 points: 40 for the champion, 32 for the runner-up, 26 and 22 for the other semifinalists, then down to 0 for last place.'),
     h('li',null,'Regular season, up to 30 points: win percentage times 30.'),
-    B.noCup?h('li',null,'There was no In-Season Tournament this year, so the other parts are scaled up to a total of 100.'):h('li',null,B.cupName+(B.cupOnly?', up to 15 points: 15 for the champion. Only the champion is on record for this tournament.':', up to 15 points: 15 for the champion, 8 for the other knockout teams.')),
+    B.noCup?h('li',null,'There was no NFBA Cup this year, so the other parts are scaled up to a total of 100.'):h('li',null,B.cupName+(B.cupOnly?', up to 15 points: 15 for the champion. Only the champion is on record for this tournament.':', up to 15 points: 15 for the champion, 8 for the other knockout teams.')),
     h('li',null,B.strengthLabel+', up to 10 points: '+B.strengthNote),
     h('li',null,hasTrades(B.yr)?'Trades, up to 5 points either way: the net points from the Trade review tab, scaled so the best or worst trader gets the full 5.':'Trades, up to 5 points either way: no trades are on record for this season, so everyone scores 0 here.')),
     h('p',{class:'note'},'The weights are a starting point and easy to change. Tell me what to emphasize and I will rerun it.'))));
@@ -1664,11 +1664,11 @@ function ledgerView(){
   const dd=CUR.dd,i26=CUR.ist26,i24=CUR.ist24;
   const ddK=dd.ko.indexOf(Math.max(...dd.ko.map(v=>v||0))),iK=i26.ko.indexOf(Math.max(...i26.ko.map(v=>v||0)));
   c.append(h('div',{class:'grid3'},
-    h('div',{class:'card'},h('h3',null,'IST 2025'),h('p',{class:'note',style:'margin:4px 0 8px'},'Group-play total. Blue teams reached the knockout; gold marks the champion.'),barList(i26.teams,i26.group,hiTop(i26.group),iK)),
-    h('div',{class:'card'},h('h3',null,'DD Cup 2024–25'),h('p',{class:'note',style:'margin:4px 0 8px'},'Group-play total. Blue teams reached the knockout; gold marks the champion.'),barList(dd.teams,dd.group,hiTop(dd.group),ddK)),
+    h('div',{class:'card'},h('h3',null,'NFBA Cup 2025'),h('p',{class:'note',style:'margin:4px 0 8px'},'Group-play total. Blue teams reached the knockout; gold marks the champion.'),barList(i26.teams,i26.group,hiTop(i26.group),iK)),
+    h('div',{class:'card'},h('h3',null,'NFBA Cup 2024'),h('p',{class:'note',style:'margin:4px 0 8px'},'Group-play total. Blue teams reached the knockout; gold marks the champion.'),barList(dd.teams,dd.group,hiTop(dd.group),ddK)),
     h('div',{class:'card'},h('h3',null,'NFBA Cup 2026'),h('p',{class:'note',style:'margin:4px 0 8px'},'Points for after three group games. The Cup is still in progress.'),barList(CUR.cup27.map(c=>c.team),CUR.cup27.map(c=>c.pf),new Set([0]))),
-    h('div',{class:'card'},h('h3',null,'IST 2023'),h('p',{class:'note',style:'margin:4px 0 8px'},'Total points across ten matchdays. The workbook has no knockout round for this event.'),barList(i24.teams,i24.total))));
-  c.append(h('p',{class:'note'},'DD Cup 2024–25 knockout totals: '+dd.teams.map((t,i)=>dd.ko[i]?`${t} ${dd.ko[i]}`:null).filter(Boolean).join(', ')+'. IST 2025 knockout totals: '+i26.teams.map((t,i)=>i26.ko[i]?`${t} ${i26.ko[i]}`:null).filter(Boolean).join(', ')+'.'));
+    h('div',{class:'card'},h('h3',null,'NFBA Cup 2023'),h('p',{class:'note',style:'margin:4px 0 8px'},'Total points across ten matchdays. The workbook has no knockout round for this event.'),barList(i24.teams,i24.total))));
+  c.append(h('p',{class:'note'},'NFBA Cup 2024 knockout totals: '+dd.teams.map((t,i)=>dd.ko[i]?`${t} ${dd.ko[i]}`:null).filter(Boolean).join(', ')+'. NFBA Cup 2025 knockout totals: '+i26.teams.map((t,i)=>i26.ko[i]?`${t} ${i26.ko[i]}`:null).filter(Boolean).join(', ')+'.'));
   frag.append(c);
   setTimeout(drawDraft,0);
   return frag;
