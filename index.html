@@ -1353,11 +1353,12 @@ function playoffView(){
     h('p',{class:'note'},`Playoff % is ESPN’s own projection as of ${P.asof} and changes as the week plays out. The vs 4th seed and vs 8th seed columns count ESPN wins, bonus wins included, so they show how far each team is from the direct spots and from the Play-In line. Rest of schedule is the average ESPN win percentage of remaining opponents, and a higher number is a tougher road.`)));
   /* remaining schedule */
   const wkn=[...Array(5)].map((_,i)=>11+i);
-  const heat=o=>{const p=wp(o);return `background:color-mix(in srgb,var(--rim) ${Math.round(Math.max(0,p-.4)*100)}%,transparent)`};
-  frag.append(h('section',{class:'blk'},h('h2',null,'Remaining schedule'),h('p',{class:'sub'},'Every opponent left on the schedule. Darker red means a team with a better record.'),
+  const gapOf=(t,o)=>{const a=psOf(t),b=psOf(o);return a==null||b==null?null:a-b};
+  const heat=(t,o)=>{const g=gapOf(t,o);if(g==null||Math.abs(g)<3)return '';const k=Math.round(Math.min(Math.abs(g)/30,1)*68);return `background:color-mix(in srgb,${g>0?'#22b06a':'var(--rim)'} ${Math.max(k,8)}%,transparent)`};
+  frag.append(h('section',{class:'blk'},h('h2',null,'Remaining schedule'),h('p',{class:'sub'},'Every opponent left on the schedule, shaded by Power Score. Green is a favorable matchup, red is an unfavorable one, and no color is a toss-up. The darker the shade, the bigger the gap.'),
     h('div',{class:'tbl-wrap'},h('table',{class:'hm'},h('thead',null,h('tr',null,h('th',{scope:'col'},'Team'),wkn.map(w=>h('th',{class:'r',scope:'col'},'Wk '+w)))),
-      h('tbody',null,ord.map(t=>h('tr',null,h('td',null,tlabel(t,TEAM_OWNER)),opps[t].map(o=>h('td',{class:'r',style:heat(o)+';font-size:14px'},o))))))),
-    h('p',{class:'note'},'Opponent records are ESPN’s current standings.')));
+      h('tbody',null,ord.map(t=>h('tr',null,h('td',null,tlabel(t,TEAM_OWNER)),opps[t].map(o=>{const g=gapOf(t,o);return h('td',{class:'r',style:heat(t,o)+';font-size:14px','data-tip':g==null?null:`${t} ${psOf(t).toFixed(1)} vs ${o} ${psOf(o).toFixed(1)}\n${g>=0?'+':'−'}${Math.abs(g).toFixed(1)} Power Score`},o,g==null?null:h('small',{style:'display:block;font-size:11px;opacity:.75'},(g>=0?'+':'−')+Math.abs(g).toFixed(1)))})))))),
+    h('p',{class:'note'},`Shading compares each team’s Week ${PW.wk} Power Score with its opponent’s. The small number is the gap, positive when the team is the stronger side. Gaps under 3 points get no color.`)));
   /* bubble showdowns */
   const sh=P.sched.filter(([wk,a,b])=>seed[a]>=3&&seed[a]<=8&&seed[b]>=3&&seed[b]<=8).map(([wk,a,b])=>({wk,a,b,gap:Math.abs(seed[a]-seed[b])}));
   frag.append(h('section',{class:'blk'},h('h2',null,'Bubble showdowns'),h('p',{class:'sub'},'Games left between two teams that are currently seeded 3rd through 8th, where one result can move the Play-In line.'),
