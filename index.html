@@ -382,6 +382,9 @@ nav.stabs,#tabbar{margin-top:0}.stabs a,#tabbar a{border-bottom:0}
 .tk.ch .ct{display:flex;flex-direction:column;gap:2px;white-space:nowrap}.tk.ch .ct b{font:700 14px/1.1 var(--ui);color:#fff}.tk.ch .ct small{color:var(--muted);font:700 11px var(--ui);letter-spacing:.05em}
 .tk.ch.live .cy{color:#9FB0D0}
 .hm td.sosc,.hm th.sosc{border-left:2px solid var(--rule);border-right:2px solid var(--rule);background:rgba(255,255,255,.035);font-size:14px;white-space:nowrap}.hm td.sosc b{font:800 19px var(--display)}
+.howto{margin:12px 0 0;font-size:14px}.howto>summary{cursor:pointer;color:var(--muted);font:700 13px var(--ui);letter-spacing:.04em;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:4px 0}.howto>summary::-webkit-details-marker{display:none}.howto>summary::before{content:"+";display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:50%;font-size:14px;line-height:1}.howto[open]>summary::before{content:"−"}.howto>summary:hover{color:var(--ink)}.howto>.note{margin:6px 0 0}
+.pwdet>summary h2{margin:0}.pwdet>summary .pwh h2{font-size:clamp(20px,5vw,28px)}
+@media(max-width:560px){.htile{min-height:84px;padding:12px 12px}.htile b{font-size:19px}.htile span{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.htiles:not(.mini){gap:8px}.pr{padding:7px 12px}.mu{padding:9px 12px}.mu .tm img{width:22px;height:22px}}
 </style>
 </head>
 <body>
@@ -1319,6 +1322,34 @@ function whatIfBlock(){
   render();return root;
 }
 
+function foldSec(sec,open,sumTxt){
+  const h2=sec.querySelector(':scope > h2');if(!h2||sec.querySelector(':scope > details.pwdet'))return;
+  const sp=sec.querySelector(':scope > p.sub'),txt=sumTxt||(sp?sp.textContent.replace(/\s+/g,' ').trim().slice(0,96)+(sp.textContent.length>96?'…':''):'');
+  const d=document.createElement('details');d.className='pwdet';if(open)d.open=true;
+  const s=document.createElement('summary'),l=h('span',{class:'pwh'});l.append(h2);if(txt)l.append(h('span',{class:'pwsum'},txt));
+  s.append(l,h('span',{class:'pwtog'}));d.append(s);[...sec.childNodes].forEach(n=>{if(n!==d&&n!==h2)d.append(n)});sec.append(d);
+}
+function foldify(key,param){
+  const V=document.getElementById('view'),secs=[...V.querySelectorAll('section.blk')];
+  const nm=s=>{const e=s.querySelector(':scope > h2');return e?e.textContent.trim().toLowerCase():''};
+  const by=(names,sum)=>secs.forEach(s=>{const i=names.indexOf(nm(s));if(i>=0)foldSec(s,false,sum&&sum[i])});
+  if(key==='season'&&param==='playoffs')by(['what-if machine','where everyone stands'],['Pick the winners for Weeks 11 to 15 and watch the seeding change','Seed, record and status for every team']);
+  if(key==='power')by(['rank by week','every week'],['Every team’s rank, week by week','Rank and Power Score for each week']);
+  if(key==='records')secs.forEach(s=>{if(nm(s)&&nm(s)!=='record book')foldSec(s,nm(s)==='titles and seasons')});
+  if(key==='owners')by(['head to head','players']);
+  if(key==='cup'&&(param||'2026')==='2026')by(['every group game','cup storylines']);
+  if(key==='season'&&param==='awards'){
+    const a=secs.find(s=>nm(s)==='awards race'),b=secs.find(s=>nm(s)==='player awards');
+    if(a&&b){const set=w=>{a.hidden=w!=='t';b.hidden=w!=='p';bar.querySelectorAll('.chip').forEach(c=>{const on=c.dataset.w===w;c.classList.toggle('on',on);c.setAttribute('aria-selected',String(on))})};
+      const bar=h('div',{class:'chips',style:'margin:0 0 14px',role:'tablist'},[['t','Team awards'],['p','Player awards']].map(([w,l])=>h('button',{class:'chip',type:'button',role:'tab','data-w':w,onclick:()=>set(w)},l)));
+      a.before(bar);set('t')}
+  }
+  if(['front','season','power','picks','cup','records'].includes(key))V.querySelectorAll('section.blk, details.pwdet').forEach(P=>{
+    const ns=[...P.children].filter(c=>c.matches&&c.matches('p.note')&&c.textContent.length>70);if(!ns.length)return;
+    const d=document.createElement('details');d.className='howto';const s=document.createElement('summary');s.textContent='How this works';
+    d.append(s);ns[0].before(d);ns.forEach(n=>d.append(n));
+  });
+}
 function playoffView(){
   const P=CUR.playoff27,ord=P.order,E=ESPN27,W=t=>E[t].w,L=t=>E[t].l;
   const seed=Object.fromEntries(ord.map((t,i)=>[t,i+1]));
@@ -2775,9 +2806,9 @@ function recapView(param){
        ['Biggest margin',R.blow&&R.blow.g.w,R.blow&&fmtI(R.blow.m)+' pts',R.blow&&R.blow.g.a+' '+fmtI(R.blow.g.sa)+', '+R.blow.g.b+' '+fmtI(R.blow.g.sb)],
        ['Upset of the week',R.up?R.up.w:'None',R.up?'beat '+R.up.l:'Favorites held',R.up?'Power Score gap '+R.up.gap.toFixed(1):'Every winner had the higher Power Score']
       ].map(([a,b,c,d])=>h('div',{class:'card',style:'padding:12px 14px'},h('h3',{style:'margin:0 0 4px'},a),h('div',{style:'font:800 24px var(--display)'},b||'None'),h('div',{style:'font-weight:700'},c||''),h('div',{class:'muted',style:'font-size:14px'},d||'')))),
-    h('div',{class:'rc-games'},R.G.map(g=>h('div',{class:'card rc-g'},
-      g.gotw?h('span',{class:'rc-tag'},'Game of the Week'):null,
-      [[g.a,g.sa,g.w===g.a],[g.b,g.sb,g.w===g.b]].map(([tt,s,win])=>h('div',{class:'rc-side'+(win?' win':'')},tlabel(tt,TEAM_OWNER),h('b',null,fmtI(s))))))),
+    (()=>{const card=g=>h('div',{class:'card rc-g'},g.gotw?h('span',{class:'rc-tag'},'Game of the Week'):null,[[g.a,g.sa,g.w===g.a],[g.b,g.sb,g.w===g.b]].map(([tt,s,win])=>h('div',{class:'rc-side'+(win?' win':'')},tlabel(tt,TEAM_OWNER),h('b',null,fmtI(s)))));
+      const top=R.G.filter(g=>g.gotw),rest=R.G.filter(g=>!g.gotw);
+      return h('div',null,h('div',{class:'rc-games'},top.map(card)),rest.length?h('details',{class:'pwdet',style:'margin-top:12px'},h('summary',null,h('span',{class:'pwh'},h('h3',{style:'margin:0;font:800 20px var(--display);font-style:italic;text-transform:uppercase'},'All games'),h('span',{class:'pwsum'},rest.length+' more results from Week '+W)),h('span',{class:'pwtog'})),h('div',{class:'rc-games',style:'margin-top:12px'},rest.map(card))):null)})(),
     R.rise?h('div',{class:'card',style:'margin-top:14px;padding:12px 14px'},h('h3',{style:'margin:0 0 6px'},'Power Rankings movers'),h('p',{style:'margin:0'},R.rise.d>0?`${R.rise.t} climbed ${R.rise.d} to ${ordn(R.rise.to)}`:'No team moved up',R.fall.d<0?`, and ${R.fall.t} fell ${-R.fall.d} to ${ordn(R.fall.to)}.`:'.')):null,
     h('div',{style:'margin-top:12px'},shareBtn('Share the recap','recap',{W}))));
   return frag;
@@ -2844,7 +2875,7 @@ function route(){
   document.querySelectorAll('#menupop a').forEach(a=>a.getAttribute('data-k')===(PARENT[key]||key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   closeMenu();buildChrome(key);
   const v={noncharter:()=>nonCharterView(param),front:homeView,news:()=>newsView(param),season:()=>seasonView(param),power:powerView,players:()=>playersView(param),rivalries:()=>rivalriesView(param),compare:()=>compareView(param),seasons:()=>seasonsView(param),ratings:()=>ratingsView(param),records:recordsView,owners:()=>ownersView(param),franchises:()=>franchisesView(param),picks:()=>picksView(param),cup:()=>cupHubView(param)}[key]();
-  view.replaceChildren(v);{const hs=hubStrip(key,param);if(hs)view.prepend(hs)}applyCase();
+  view.replaceChildren(v);{const hs=hubStrip(key,param);if(hs)view.prepend(hs)}try{foldify(key,param)}catch(e){}applyCase();
   tip.style.opacity=0;
   if(key==='owners'&&param)setTimeout(()=>{const p=$('#prof');p&&p.scrollIntoView({block:'start'})},0);
   else window.scrollTo(0,0);
