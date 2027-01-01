@@ -1634,13 +1634,14 @@ function recordBook(){
 function ownersView(param){
   const frag=h('div');
   const sorted=OWNERS.slice().sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
-  const cur=OWNERS.find(o=>slug(o.name)===param)||OWN['Trae Mathews'];
+  const cur=OWNERS.find(o=>slug(o.name)===param)||null;
   frag.append(h('section',{class:'blk'},h('h2',null,'Owner profiles'),h('p',{class:'sub'},'Season-by-season results for every owner in league history.'),
-    (()=>{const act=sorted.filter(o=>o.last===LIVE),frm=sorted.filter(o=>o.last!==LIVE),curAct=cur.last===LIVE;
+    (()=>{const act=sorted.filter(o=>o.last===LIVE),frm=sorted.filter(o=>o.last!==LIVE),curAct=cur?cur.last===LIVE:false;
       const st='font:600 17px var(--ui);padding:10px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink);min-height:44px;width:100%;max-width:360px';
-      const mk=(label,list,isCur)=>{const s=h('select',{'aria-label':label,style:st},h('option',{value:''},label+' ('+list.length+')'),list.map(o=>h('option',{value:slug(o.name),selected:isCur&&o===cur},o.name)));
+      const mk=(label,list,isCur)=>{isCur=isCur&&!!cur;const s=h('select',{'aria-label':label,style:st},h('option',{value:''},label+' ('+list.length+')'),list.map(o=>h('option',{value:slug(o.name),selected:isCur&&o===cur},o.name)));
         if(!isCur)s.selectedIndex=0;s.onchange=()=>{if(s.value)location.hash='#owners-'+s.value};return h('div',{style:'margin:0 0 10px'},s)};
-      return h('div',null,mk('Active owners',act,curAct),mk('Former owners',frm,!curAct))})()));
+      return h('div',null,mk('Active owners',act,cur&&curAct),mk('Former owners',frm,cur&&!curAct),cur?null:h('p',{class:'sub',style:'margin-top:14px'},'Choose an owner above to see their profile.'))})()));
+  if(!cur)return frag;
   const rows=cur.rows.slice().sort((a,b)=>a.y-b.y);
   const revs=REV[cur.name]||{};
   const RD=ratingsData(),myT=RD.teams.filter(x=>x.o===cur.name),tOf=y=>myT.find(x=>x.y===y);
