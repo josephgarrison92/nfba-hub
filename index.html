@@ -1220,7 +1220,7 @@ function recordsView(){
     h('p',{class:'sub'},'Scoring rules changed over the years, so these records compare every team and player with the rest of their own season, in standard deviations. ',h('a',{href:'#ratings'},'See the full rankings')),
     grid(
       plRank('Best teams ever','Points scored and record, against that season.',RD.teams.slice().sort((a,b)=>a.rk-b.rk).slice(0,5).map(r=>({a:h('span',null,nm(r.o),sub(' · '+r.y+' '+r.team)),v:fz(r.rt)}))),
-      plRank('Best player seasons','Points against the season’s top 130 scorers.',RD.ps.slice().sort((a,b)=>a.rk-b.rk).slice(0,5).map(r=>({a:h('span',null,r.n,sub(' · '+r.y)),v:fz(r.z)}))),
+      plRank('Best player seasons','Points against the season’s top 130 scorers.',RD.ps.slice().sort((a,b)=>a.rk-b.rk).slice(0,5).map(r=>({a:h('span',null,r.n,sub(' · '+r.y+(r.t?' · '+r.t:'')+(r.o?' ('+r.o+')':''))),v:fz(r.z)}))),
       plRank('Best player careers','Sum of season ratings in the top 20.',RD.pl.slice().sort((a,b)=>a.rk-b.rk).slice(0,5).map(r=>({a:h('span',null,r.n,sub(' · '+r.rows.length+' seasons')),v:r.sum.toFixed(1)}))),
       plRank('Best owners by team rating','Average over at least three seasons.',RD.ow.filter(o=>o.n>=3).sort((a,b)=>b.avg-a.avg).slice(0,5).map(o=>({a:h('span',null,nm(o.name),sub(' · '+o.n+' seasons')),v:fz(o.avg)}))))));
   /* season-level streaks */
